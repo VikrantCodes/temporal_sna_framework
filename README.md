@@ -21,7 +21,7 @@ The FastAPI application exposes four browser surfaces. Screenshots are captured 
 - `app/pipeline.py` and the supporting `app/ingestion`, `app/preprocessing`, `app/streaming`, `app/graph`, `app/sna`, `app/features`, `app/anomaly`, `app/risk`, `app/agent`, `app/mitigation`, and `app/storage` modules implement the traditional online pipeline.
 - `app/api/server.py`, `app/api/dashboard.html`, and `app/api/monitor.html` provide the FastAPI service and two dashboards for that online pipeline.
 - `research.py` and `app/research/` implement the separate CLI/orchestrated research layer. Research runs can also be launched and monitored through the separate asynchronous `/research` page.
-- `experiments/` contains experiment scripts, analysis, reports and results. `data/db/` contains persisted data and must not be casually deleted or replaced.
+- `experiments/` contains experiment scripts, analysis, reports, and results. `data/db/` contains persisted data and must not be casually deleted or replaced.
 - `docs/` contains canonical documentation; generated handoff, patch, and audit markdown files are excluded from version control.
 
 ## Environment setup (macOS / Linux)
@@ -73,7 +73,7 @@ The research CLI accepts a base config and one or more YAML overlays. Overlays a
 python research.py --config app/config/research.yaml --overlay research_remaining.yaml --help
 ```
 
-The final command above is only a CLI example; `argparse` handles `--help` without executing an experiment. To actually run a suite, remove `--help` and deliberately choose the intended overlay, benchmark mode, window limit and seeds. Research runs can be computationally expensive and write artifacts under `research_runs/` (or the configured artifact root); do not launch them accidentally during setup checks.
+The final command above is only a CLI example; `argparse` handles `--help` without executing an experiment. To actually run a suite, remove `--help` and deliberately choose the intended overlay, benchmark mode, window limit, and seeds. Research runs can be computationally expensive and write artifacts under `research_runs/` (or the configured artifact root); do not launch them accidentally during setup checks.
 
 To report an existing suite without rerunning models, use its real path:
 
@@ -95,7 +95,7 @@ python -m pytest -q
 python -m pytest -q tests/test_temporal_sna_audit_patch.py
 ```
 
-The tests do not replace a browser-level integration test. Verify actual browser navigation, replay actions, live WebSocket updates, historical-run browsing and visible error messages before claiming end-to-end UI validation.
+The tests do not replace a browser-level integration test. Verify actual browser navigation, replay actions, live WebSocket updates, historical-run browsing, and visible error messages before claiming end-to-end UI validation.
 
 To check the frozen baseline manifest without starting a research run, use the project's protocol verification command only after reviewing its options:
 
@@ -112,7 +112,7 @@ Screenshots are regenerated from a running server:
 ```bash
 source bin/activate
 python run_server.py
-# in a second shell:
+# In a second shell:
 source bin/activate
 python scripts/shoot_screenshots.py http://127.0.0.1:8000 docs
 ```
@@ -142,6 +142,4 @@ Do not delete or replace `data/db/sna_framework.db`, `data/db/test_module9.db`, 
 
 ## Research Jobs dashboard
 
-Start `python run_server.py`, open `http://127.0.0.1:8000/research`, and submit a research job with a project-relative YAML config and optional overlays. Jobs run in a separate Python child process, are limited to one active worker by default, and persist logs/status/artifacts under `research_runs/api_jobs/`. Install test dependencies with `python -m pip install -r requirements-test.txt`. See `docs/RESEARCH_JOB_API_V6.md` for the routes, lifecycle semantics and limitations.
-EOF
-echo "README written"
+Start `python run_server.py`, open `http://127.0.0.1:8000/research`, and submit a research job with a project-relative YAML config and optional overlays. Jobs run in a separate Python child process, are limited to one active worker by default, and persist logs/status/artifacts under `research_runs/api_jobs/`. Install test dependencies with `python -m pip install -r requirements-test.txt`. See `docs/RESEARCH_JOB_API_V6.md` for the routes, lifecycle semantics, and limitations.
