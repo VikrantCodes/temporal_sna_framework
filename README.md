@@ -16,6 +16,54 @@ The FastAPI application exposes four browser surfaces. Screenshots are captured 
 
 ![The injected-simulation runner](docs/injected_simulation.png)
 
+## Architecture
+
+The online pipeline is a single-window streaming loop. Each replayed window rebuilds graph state, computes SNA metrics, extracts temporal features, runs anomaly detectors, scores risk, selects an agent action, evaluates mitigation, and persists the result.
+
+```mermaid
+flowchart LR
+    raw[Raw temporal events] --> adapter[Dataset adapter]
+    adapter --> cleaner[Event cleaner]
+    cleaner --> normalizer[Event normalizer]
+    normalizer --> replay[Replay engine]
+    replay --> builder[Dynamic graph builder]
+    builder --> sna[SNA engine]
+    sna --> features[Temporal feature extractor]
+    features --> anomaly[Anomaly engine]
+    anomaly --> risk[Risk assessor]
+    risk --> agent[Monitoring agent]
+    agent --> mitigation[Mitigation evaluator and engine]
+    mitigation --> storage[(SQLite run, window, feature, anomaly, risk, action, and mitigation tables)]
+    mitigation --> websocket[WebSocket broadcaster]
+    websocket --> technical[Technical dashboard]
+    websocket --> monitoring[Monitoring dashboard]
+```
+
+The research layer is separate from live replay. It runs offline suites, supports YAML overlays, persists artifacts, and can be launched from the CLI or the asynchronous web console.
+
+```mermaid
+flowchart TB
+    cli[research.py CLI] --> orchestrator[Research orchestrator]
+    orchestrator --> models[ML, DL, and GNN baselines]
+    models --> artifacts[Suite artifacts and reports]
+    jobmanager[ResearchJobManager] --> cli
+    jobmanager --> console[Research jobs web console]
+```
+
+## Key capabilities
+
+- Dataset adapters for Higgs, CollegeMsg, generic CSV/JSON, and CSO research data.
+- Temporal graph construction with directed, weighted, historical-window state.
+- SNA metrics including density, degree, components, clustering, transitivity, PageRank, and Louvain communities.
+- Anomaly detection through z-score, EWMA/CUSUM, optional isolation forest, and weighted fusion.
+- Risk scoring from magnitude, persistence, source count, and peak z-score.
+- Agent decisions with a fallback policy and optional LM Studio integration.
+- Counterfactual mitigation evaluation with accepted/rejected outcomes.
+- SQLite persistence for runs, windows, features, anomalies, risks, actions, and mitigations.
+- Historical run browsing through REST APIs and dashboard timeline reconstruction.
+- Injected timeline simulation with ground-truth annotations kept outside detector inputs.
+- Offline research suites with reproducible overlay configuration and artifact reporting.
+
 ## Project layout
 
 - `app/pipeline.py` and the supporting `app/ingestion`, `app/preprocessing`, `app/streaming`, `app/graph`, `app/sna`, `app/features`, `app/anomaly`, `app/risk`, `app/agent`, `app/mitigation`, and `app/storage` modules implement the traditional online pipeline.
@@ -23,6 +71,48 @@ The FastAPI application exposes four browser surfaces. Screenshots are captured 
 - `research.py` and `app/research/` implement the separate CLI/orchestrated research layer. Research runs can also be launched and monitored through the separate asynchronous `/research` page.
 - `experiments/` contains experiment scripts, analysis, reports, and results. `data/db/` contains persisted data and must not be casually deleted or replaced.
 - `docs/` contains canonical documentation; generated handoff, patch, and audit markdown files are excluded from version control.
+
+## API surface
+
+Browser and API routes exposed by `app/api/server.py`:
+
+- `GET /`, `/dashboard`, `/monitor`, `/research`, `/injected-simulation`
+- `GET /api/health`
+- `GET /api/config/thresholds`
+- `GET /api/runs`
+- `GET /api/run/{run_id}`
+- `GET /api/run/{run_id}/timeline`
+- `WS /ws`
+- `POST /api/replay/start`, `/pause`, `/resume`, `/stop`, `/reset`, `/speed`
+- `GET /api/replay/status`
+- `POST /api/simulation/injected/start`
+- `GET /api/simulation/injected/{simulation_id}`
+- `GET /api/simulation/injected/{simulation_id}/report`
+- `GET`, `POST`, and reporting routes under `/api/research/jobs`
+- Additional dual-society routes mounted from `app/dual_society/api.py`
+
+## Storage model
+
+SQLite tables in `app/storage/schema.sql`:
+
+- `runs`: run metadata, dataset, config, and final counts.
+- `window_metrics`: graph and community metrics per window.
+- `feature_vectors`: scalar features and node deltas as JSON.
+- `anomaly_events`: scores, levels, sources, and details.
+- `risk_assessments`: risk scores, levels, factors, and explanations.
+- `action_decisions`: selected action, targets, parameters, confidence, and source.
+- `mitigation_results`: baseline and counterfactual scores, reduction, cost, and tried actions.
+
+## Configuration
+
+`app/config/settings.yaml` controls dataset loading, preprocessing, replay windows, graph construction, SNA metrics, features, detectors, fusion weights, risk thresholds, agent behavior, mitigation, storage, API, and logging. Research runs use `app/config/research.yaml` plus repeatable YAML overlays.
+
+## Outputs and artifacts
+
+- Online runs persist to `data/db/sna_framework.db` by default.
+- Research suites write under `research_runs/` or the configured artifact root.
+- Injected simulations write artifacts under `research_runs/injected_timeline/`.
+- Screenshots are written to `docs/` by `scripts/shoot_screenshots.py`.
 
 ## Environment setup (macOS / Linux)
 
