@@ -1,0 +1,113 @@
+# Integration smoke overlay for the post-benchmark research branches.
+# Apply LAST, after recovery_isolated_episode_overlay.yaml; it intentionally
+# restores modules that that detector-only overlay switches off.
+# This is a development wiring test, not a model/policy selection run.
+
+ai_twin:
+  enabled: true
+  lookback: 4
+  hidden_layers: [64, 32]
+  max_targets: 24
+  epochs: 300
+  batch_size: 32
+  random_state: 42
+
+mitigation_research:
+  enabled: true
+  max_samples: 24
+  accept_threshold: 0.05
+  risk_levels: [medium, high, critical]
+
+# No fabricated risk labels: the phase should emit an explicit pending-data
+# status until independent impact/risk labels and provenance are supplied.
+risk_learning:
+  enabled: true
+  labels_path: null
+  independent_labels: false
+  label_source: ""
+
+agentic:
+  enabled: true
+  local_only: true
+  sample_size: 12
+  counterfactual_check: true
+  lm_studio:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: qwen/qwen3-4b-2507
+    timeout_seconds: 120
+    temperature: 0.2
+    max_tokens: 400
+
+mitigation_comparison:
+  enabled: true
+  sample_size: 12
+  require_agentic: true
+  fixed_controls:
+    - name: fixed_no_action
+      action: NO_ACTION
+      parameters: {}
+    - name: fixed_edge_downweight_0_5
+      action: EDGE_DOWNWEIGHTING
+      parameters:
+        factor: 0.5
+    - name: fixed_edge_prune_50
+      action: EDGE_PRUNING
+      parameters:
+        max_edges: 50
+    - name: fixed_throttle_5
+      action: NODE_ACTIVITY_THROTTLING
+      parameters:
+        max_out_edges: 5
+    - name: fixed_isolation
+      action: SUBGRAPH_ISOLATION_SIMULATION
+      parameters:
+        community_id: -1
+
+# These phases must record pending inputs explicitly; do not manufacture an
+# independent dataset or a parity reference merely to make the phase green.
+generalization:
+  enabled: true
+  dataset_paths: []
+  source_features_csv: null
+  source_labels_csv: null
+  target_features_csv: null
+  target_labels_csv: null
+
+representation_parity:
+  enabled: true
+  reference_feature_csv: null
+  require_clean_candidate_run: true
+  atol: 1.0e-10
+  rtol: 1.0e-8
+
+collective_controller:
+  enabled: true
+  sample_partition: validation
+  sample_size: 8
+  counterfactual_verification: true
+  reasoner:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: qwen/qwen3-4b-2507
+    timeout_seconds: 120
+    temperature: 0.1
+    max_tokens: 350
+  decision_policy:
+    min_available_detectors: 2
+    min_comparable_scores: 2
+    action_score_threshold: 0.70
+    no_action_score_threshold: 0.30
+    min_decision_agreement: 0.67
+    min_risk_score: 0.35
+    actionable_risk_levels: [medium, high, critical]
+    risk_gate_mode: level_and_score
+    risk_gate_order: score_first
+  action_selection:
+    max_targets: 10
+  memory_max_records: 1000
+  # Keep the integration smoke small; policy-grid sensitivity is a separate run.
+  decision_sensitivity:
+    enabled: false
+  fixed_policy_counterfactual_evaluation:
+    enabled: false

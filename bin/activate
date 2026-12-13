@@ -1,0 +1,118 @@
+# This file must be used with "source bin/activate" *from bash*
+#
+# A thin, project-local wrapper around the Python virtual environment.
+# It is deliberately a `source`-able script rather than an executable, because
+# activation changes the current shell environment and a child process cannot
+# do that for the caller.
+#
+# Usage (from bash, in the project root):
+#
+#     source bin/activate
+#     python run_server.py
+#
+# The wrapper is idempotent: sourcing it twice is harmless. It prefers an
+# existing `venv/`, then `.venv/`, and creates one from `requirements.txt` when
+# neither exists yet. Pass `--no-create` to fail instead of creating a venv.
+
+# shellcheck shell=bash
+
+_tsna_activate_resolve_root() {
+    # 1. The directory containing this script, when bash reports it.
+    local self="${BASH_SOURCE[0]:-$0}"
+    if [ -n "$self" ] && [ -f "$self" ]; then
+        local dir
+        dir="$(cd "$(dirname "$self")/.." 2>/dev/null && pwd)"
+        if [ -n "$dir" ] && [ -f "$dir/run_server.py" ]; then
+            printf '%s\n' "$dir"
+            return 0
+        fi
+    fi
+
+    # 2. The git worktree that contains this script.
+    local git_root
+    git_root="$(git -C "$(pwd)" rev-parse --show-toplevel 2>/dev/null)"
+    if [ -n "$git_root" ] && [ -f "$git_root/run_server.py" ]; then
+        printf '%s\n' "$git_root"
+        return 0
+    fi
+
+    # 3. The current directory, when it is the project root.
+    if [ -f "$PWD/run_server.py" ]; then
+        printf '%s\n' "$PWD"
+        return 0
+    fi
+
+    return 1
+}
+
+_tsna_activate_main() {
+    local root allow_create=1
+    root="$(_tsna_activate_resolve_root)" || {
+        echo "bin/activate: could not locate the project root." >&2
+        echo "bin/activate: run 'source bin/activate' from the project root." >&2
+        return 1
+    }
+
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --no-create)
+                allow_create=0
+                shift
+                ;;
+            -h|--help)
+                cat <<'EOF'
+Usage: source bin/activate [--no-create]
+
+Activates the Temporal SNA Framework virtual environment.
+
+  --no-create   Do not create a virtual environment if one is missing.
+  -h, --help    Show this message.
+
+The environment is searched in this order: venv/, .venv/.
+EOF
+                return 0
+                ;;
+            *)
+                # Ignore stray arguments: some shells source this file with the
+                # caller's positional parameters still in place.
+                shift
+                ;;
+        esac
+    done
+
+    local venv_dir=""
+    if [ -f "$root/venv/bin/activate" ]; then
+        venv_dir="$root/venv"
+    elif [ -f "$root/.venv/bin/activate" ]; then
+        venv_dir="$root/.venv"
+    fi
+
+    if [ -z "$venv_dir" ]; then
+        if [ "$allow_create" -eq 0 ]; then
+            echo "bin/activate: no virtual environment found (looked for venv/ and .venv/)." >&2
+            echo "bin/activate: create one with: python3 -m venv venv" >&2
+            return 1
+        fi
+        echo "bin/activate: creating venv/ ..." >&2
+        python3 -m venv "$root/venv" || {
+            echo "bin/activate: failed to create the virtual environment." >&2
+            return 1
+        }
+        venv_dir="$root/venv"
+        echo "bin/activate: installing requirements.txt ..." >&2
+        "$venv_dir/bin/python" -m pip install --upgrade pip >&2 || true
+        "$venv_dir/bin/python" -m pip install -r "$root/requirements.txt" >&2 || {
+            echo "bin/activate: failed to install requirements.txt." >&2
+            return 1
+        }
+    fi
+
+    # shellcheck disable=SC1090
+    . "$venv_dir/bin/activate"
+    export TSNA_PROJECT_ROOT="$root"
+    export TSNA_VENV="$venv_dir"
+    return 0
+}
+
+_tsna_activate_main "$@"
+unset -f _tsna_activate_main _tsna_activate_resolve_root

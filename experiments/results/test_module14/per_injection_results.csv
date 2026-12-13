@@ -1,0 +1,11 @@
+detector,injection_id,anomaly_type,severity,target_window,detected,detection_delay
+volume,inj_a1c8312f,NODE_ACTIVITY_BURST,medium,40,True,0
+volume,inj_0eb73c89,EDGE_BURST,medium,55,False,
+sna,inj_a1c8312f,NODE_ACTIVITY_BURST,medium,40,True,0
+sna,inj_0eb73c89,EDGE_BURST,medium,55,True,0
+zscore,inj_a1c8312f,NODE_ACTIVITY_BURST,medium,40,True,0
+zscore,inj_0eb73c89,EDGE_BURST,medium,55,True,0
+ewma,inj_a1c8312f,NODE_ACTIVITY_BURST,medium,40,False,
+ewma,inj_0eb73c89,EDGE_BURST,medium,55,False,
+fusion,inj_a1c8312f,NODE_ACTIVITY_BURST,medium,40,True,0
+fusion,inj_0eb73c89,EDGE_BURST,medium,55,True,0

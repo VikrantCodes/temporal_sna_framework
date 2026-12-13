@@ -1,0 +1,150 @@
+dataset:
+  name: higgs
+  adapter: higgs
+  file_path: data/raw/higgs-activity_time.txt
+  time_column: timestamp
+  allow_self_loops: false
+  deduplicate: true
+
+  mode: full
+  sample:
+    max_events: 50000
+    strategy: chronological_head
+    prefetch_multiplier: 20
+    seed: 42
+
+preprocessing:
+  cleaner:
+    allow_self_loops: false
+    deduplicate: true
+  normalizer:
+    lowercase_nodes: true
+    strip_whitespace: true
+
+stream:
+  window_minutes: 15
+  replay_speed: fast
+  start_time: null
+  end_time: null
+  max_windows: null
+
+graph:
+  directed: true
+  weighted: true
+  history_size: 24
+  keep_cumulative_history: false
+  track_interaction_types: true
+
+sna:
+  metrics:
+    compute_path_length: true
+    max_path_length_nodes: 3000
+    # --- DEV MODE: betweenness disabled ---
+    compute_betweenness: false
+    betweenness_k: 50
+    compute_closeness: false
+    compute_pagerank: true
+  communities:
+    algorithm: louvain
+    resolution: 1.0
+    seed: 42
+
+features:
+  rolling_window: 20
+  top_k_nodes: 10
+  track_node_deltas: true
+
+anomaly:
+  history_size: 500
+  emit_below_threshold: true
+  # --- DEV MODE: warm-up = rolling_window + 2 ---
+  min_history_windows: 22
+
+  detectors:
+    zscore:
+      enabled: true
+      z_threshold: 3.0
+      top_k: 5
+      score_cap: 6.0
+      ignore_features: ["num_nodes"]
+
+    ewma:
+      enabled: true
+      alpha: 0.3
+      beta: 0.3
+      cusum_k: 0.5
+      cusum_h: 5.0
+      score_cap: 5.0
+      watched_features:
+        - net_density
+        - net_avg_degree
+        - net_avg_clustering
+        - net_modularity
+        - net_num_communities
+        - net_giant_component_ratio
+
+    isolation_forest:
+      # --- DEV MODE: disabled ---
+      enabled: false
+      feature_prefixes: ["net_", "delta_"]
+      warmup_windows: 8
+      contamination: auto
+      n_estimators: 100
+      random_state: 42
+
+  fusion:
+    # IF disabled -> fusion normalizes over active detectors only.
+    weights:
+      zscore: 0.50
+      ewma: 0.50
+      isolation_forest: 0.00
+
+risk:
+  persistence_window: 5
+  weights:
+    magnitude: 0.45
+    persistence: 0.20
+    sources: 0.15
+    peak_z: 0.20
+  thresholds:
+    medium: 0.35
+    high: 0.60
+    critical: 0.80
+
+agent:
+  enabled: true
+  require_llm: false
+  # --- DEV MODE: skip LLM to measure true pipeline speed ---
+  diagnostic_skip_llm: true
+  lm_studio:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: ""
+    timeout_seconds: 30
+    temperature: 0.2
+    max_tokens: 300
+  
+
+mitigation:
+  max_attempts: 3
+  lambda_cost: 0.5
+  accept_threshold: 0.05
+  # --- DEV MODE: only evaluate CF for these risk levels ---
+  cf_enabled_for_risks: ["medium", "high", "critical"]
+  zscore:
+    z_threshold: 3.0
+    top_k: 5
+    score_cap: 6.0
+    ignore_features: ["num_nodes"]
+
+storage:
+  path: data/db/sna_framework.db
+
+api:
+  host: 127.0.0.1
+  port: 8000
+  max_windows: null
+
+logging:
+  level: WARNING
+  file: logs/module9.log

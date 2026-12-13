@@ -1,0 +1,245 @@
+# Opt-in research development profile: expanded ML/DL/GNN comparison plus
+# training-only CollectiveState thresholds and no derived traditional.fusion vote.
+# This is not the default config and does not alter the frozen baseline.
+run:
+  artifact_root: research_runs/model_expansion_v1
+  max_windows: null
+
+features:
+  rolling_window: 20
+
+benchmark:
+  enabled: true
+  train_fraction: 0.50
+  validation_fraction: 0.25
+  tolerance: 2
+  threshold_quantile: 0.95
+  seed: 42
+  volume_preservation_tolerance: 0.05
+  protocol:
+    name: balanced_all_types_temporal_guard_v2
+    primary_seed_namespace: 42
+    guard_windows: 28
+    randomize_target_windows: true
+    validation_seeds: [101, 201, 301, 401, 501, 601]
+    test_seeds: [1001, 1101, 1201, 1301, 1401, 1501]
+    anomaly_families:
+      - NODE_ACTIVITY_BURST
+      - EDGE_BURST
+      - COORDINATED_GROUP
+      - COMMUNITY_PERTURBATION
+      - TEMPORAL_DRIFT
+      - NETWORK_STRUCTURAL_CHANGE
+
+# Sidecar is generated for audit/research purposes, but the primary tabular
+# model comparison below remains on core features. CUSUM uses core features too
+# in this profile so it is not confounded with a different representation.
+sna_extended:
+  enabled: true
+  include_in_model_features: false
+  max_assortativity_nodes: 5000
+  max_exact_nodes: 2500
+  max_exact_edges: 50000
+
+models:
+  ml.isolation_forest:
+    enabled: true
+    family: ml
+    n_estimators: 200
+    contamination: auto
+    random_state: 42
+    feature_view: core
+
+  ml.one_class_svm:
+    enabled: true
+    family: ml
+    nu: 0.05
+    kernel: rbf
+    gamma: scale
+    feature_view: core
+
+  ml.local_outlier_factor:
+    enabled: true
+    family: ml
+    n_neighbors: 20
+    contamination: auto
+    feature_view: core
+
+  ml.change_point_cusum:
+    enabled: true
+    family: ml
+    reference_drift: 0.5
+    min_scale: 0.000001
+    score_mode: windowed
+    window_size: 20
+    feature_view: core
+
+  ml.histogram_outlier_score:
+    enabled: true
+    family: ml
+    n_bins: 10
+    smoothing: 0.5
+    tail_weight: 2.0
+    feature_view: core
+
+  dl.lstm_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+    feature_view: core
+
+  dl.gru_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+    feature_view: core
+
+  dl.tcn_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+    feature_view: core
+
+  dl.transformer_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+    feature_view: core
+
+  gnn.temporal_gnn:
+    enabled: true
+    family: gnn
+    seq_len: 6
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 4
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+    max_nodes: 256
+    max_edges: 5000
+
+  gnn.sparse_attention_temporal:
+    enabled: true
+    family: gnn
+    seq_len: 6
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 4
+    batch_size: 32
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+    max_nodes: 64
+    max_edges: 1200
+
+  ml.robust_covariance:
+    enabled: true
+    family: ml
+    contamination: 0.05
+    max_fit_samples: 2500
+    random_state: 42
+    feature_view: core
+
+  gnn.gcn_autoencoder:
+    enabled: true
+    family: gnn
+    hidden_dim: 16
+    latent_dim: 8
+    epochs: 4
+    learning_rate: 0.001
+    random_state: 42
+    max_nodes: 64
+    max_edges: 1024
+    max_train_snapshots: 128
+    device: cpu
+
+  gnn.graphsage_autoencoder:
+    enabled: true
+    family: gnn
+    hidden_dim: 16
+    latent_dim: 8
+    epochs: 4
+    learning_rate: 0.001
+    random_state: 42
+    max_nodes: 64
+    max_edges: 1024
+    max_train_snapshots: 128
+    device: cpu
+
+model_comparison:
+  enabled: true
+  score_direction: higher_is_more_anomalous
+  fit_policy: chronological_train_only
+  controller_threshold_policy: clean_training_quantile
+  derived_signal_exclusions:
+    - traditional.fusion
+  report_metrics:
+    - roc_auc
+    - pr_auc
+    - average_precision
+    - precision
+    - recall
+    - f1
+    - false_positive_rate
+    - detection_delay
+    - runtime_seconds
+  note: >-
+    Development comparison only. All tabular models use the core feature view;
+    GNN models consume the same chronological graph snapshots. Controller
+    decisions use thresholds fitted only to clean training scores. Standalone
+    validation-calibrated detector metrics are separate and may not feed the
+    controller agreement calculation. This profile is not a final policy.
+
+collective_controller:
+  enabled: true
+  sample_partition: validation
+  sample_size: 0
+  counterfactual_verification: true
+  reasoner:
+    enabled: false
+  decision_policy:
+    min_available_detectors: 2
+    min_comparable_scores: 2
+    action_score_threshold: 0.70
+    no_action_score_threshold: 0.30
+    min_decision_agreement: 0.67
+    min_risk_score: 0.35
+    actionable_risk_levels: [medium, high, critical]
+    risk_gate_mode: level_and_score
+    risk_gate_order: score_first
+  decision_sensitivity:
+    enabled: true
+    require_validation_protocol: true
+    counterfactual_action:
+      action: EDGE_DOWNWEIGHTING
+      parameters:
+        factor: 0.5

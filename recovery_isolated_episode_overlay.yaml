@@ -1,0 +1,59 @@
+# Focused detection-evaluation protocol v3.
+# Uses family rotation across suite seeds and separates anomaly episodes by the
+# full configured temporal recovery support. This is a separate protocol from the
+# mixed-disturbance v2 benchmark; do not overwrite or relabel v2 results.
+features:
+  rolling_window: 20
+
+benchmark:
+  enabled: true
+  train_fraction: 0.50
+  validation_fraction: 0.25
+  tolerance: 2
+  protocol:
+    name: balanced_recovery_isolated_family_v3
+    guard_windows: 28
+    randomize_target_windows: true
+    families_per_partition: 3
+    # anomaly_families and injection_templates remain inherited from the base
+    # research configuration. Each run samples 3 of 6 families per split;
+    # the suite audit verifies union coverage over seeds.
+
+# Keep the extended SNA sidecar for controlled feature-view experiments.
+sna_extended:
+  enabled: true
+  include_in_model_features: false
+
+models:
+  ml.change_point_cusum:
+    enabled: true
+    family: ml
+    feature_view: extended_sna
+    reference_drift: 0.5
+    min_scale: 0.000001
+    score_mode: windowed
+    window_size: 20
+
+# This protocol is detector/evaluation-focused. Collective policy sensitivity
+# needs a separate comparable validation panel and is intentionally disabled.
+collective_controller:
+  enabled: false
+  decision_sensitivity:
+    enabled: false
+  fixed_policy_counterfactual_evaluation:
+    enabled: false
+
+agentic:
+  enabled: false
+mitigation_research:
+  enabled: false
+mitigation_comparison:
+  enabled: false
+risk_learning:
+  enabled: false
+ai_twin:
+  enabled: false
+generalization:
+  enabled: false
+representation_parity:
+  enabled: false

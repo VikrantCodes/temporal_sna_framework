@@ -1,0 +1,38 @@
+{
+  "n_windows": 119,
+  "n_injections": 4,
+  "detector_count": 5,
+  "detectors": {
+    "volume": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "false_alarms": 2
+    },
+    "sna": {
+      "precision": 0.1818,
+      "recall": 0.5,
+      "f1": 0.2667,
+      "false_alarms": 9
+    },
+    "zscore": {
+      "precision": 0.2,
+      "recall": 1.0,
+      "f1": 0.3333,
+      "false_alarms": 16
+    },
+    "ewma": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_alarms": 13
+    },
+    "fusion": {
+      "precision": 0.129,
+      "recall": 1.0,
+      "f1": 0.2286,
+      "false_alarms": 27
+    }
+  },
+  "elapsed_seconds": 2.17
+}

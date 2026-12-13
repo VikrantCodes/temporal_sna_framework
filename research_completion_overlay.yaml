@@ -1,0 +1,92 @@
+# Research protocol v2: temporal-context-aware benchmark and additive SNA.
+# Applied after collective_state_sensitivity_overlay.yaml and
+# multi_model_research_overlay.yaml. No production/frozen baseline files change.
+features:
+  # Match the current configured rolling support (20) for a fair baseline comparison.
+  # This is a research overlay only; the frozen baseline configuration is untouched.
+  rolling_window: 20
+
+benchmark:
+  train_fraction: 0.50
+  validation_fraction: 0.25
+  protocol:
+    name: balanced_all_types_temporal_guard_v2
+    guard_windows: 28
+    randomize_target_windows: true
+
+sna_extended:
+  enabled: true
+  include_in_model_features: false
+  max_assortativity_nodes: 5000
+  max_exact_nodes: 2500
+  max_exact_edges: 50000
+
+models:
+  # CUSUM sees the extended structural/temporal SNA sidecar but fits only on
+  # chronological clean training rows. Existing nine models keep their input view.
+  ml.change_point_cusum:
+    enabled: true
+    family: ml
+    feature_view: extended_sna
+    reference_drift: 0.5
+    min_scale: 0.000001
+    score_mode: windowed
+    window_size: 20
+
+# The Twin and offline counterfactual evaluator do not require external services.
+ai_twin:
+  enabled: true
+  lookback: 4
+  hidden_layers: [64, 32]
+  max_targets: 24
+  epochs: 300
+  batch_size: 32
+  random_state: 42
+  minimum_validation_skill: 0.02
+
+mitigation_research:
+  enabled: true
+  max_samples: 48
+  accept_threshold: 0.05
+  risk_levels: [medium, high, critical]
+
+# Do not invent independent risk labels. Supply a real provenance-documented file
+# before enabling risk learning.
+risk_learning:
+  enabled: true
+  labels_path: null
+  independent_labels: false
+  label_source: ""
+
+# Local LM Studio is exercised with a separate opt-in overlay to prevent a
+# default research run hanging when the local service is not running.
+agentic:
+  enabled: false
+  local_only: true
+  lm_studio:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: qwen/qwen3-4b-2507
+    timeout_seconds: 120
+    temperature: 0.2
+    max_tokens: 500
+
+mitigation_comparison:
+  enabled: false
+  sample_size: 24
+  require_agentic: true
+
+generalization:
+  enabled: true
+  dataset_paths: []
+
+# Parity is only evaluated when a separate frozen-baseline feature table exists
+# for the same unchanged clean input. A benchmark-injected table is not a valid
+# parity candidate, so the runner reports an explicit pending status by default.
+representation_parity:
+  enabled: true
+  reference_feature_csv: null
+  require_clean_candidate_run: true
+  atol: 1.0e-10
+  rtol: 1.0e-8
+

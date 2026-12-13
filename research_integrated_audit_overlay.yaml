@@ -1,0 +1,34 @@
+# Safe observability overlay for a controlled run; no human labels are fabricated.
+streaming_metrics:
+  enabled: true
+  capture_events: false
+ai_twin:
+  enabled: true
+  bootstrap_samples: 2000
+  bootstrap_block_length: null
+  bootstrap_seed: 42
+  confirmatory_unseen_holdout: false
+mitigation_research:
+  enabled: true
+  max_samples: 48
+  accept_threshold: 0.05
+mitigation_comparison:
+  enabled: true
+  require_agentic: false
+  sample_size: 24
+risk_learning:
+  enabled: true
+  labels_path: null
+  min_samples_leaf: 2
+generalization:
+  enabled: true
+  dataset_paths: []
+representation_parity:
+  enabled: true
+  reference_feature_csv: null
+  require_clean_candidate_run: true
+agentic:
+  enabled: false
+  local_only: true
+# Missing independent labels/target data remain explicit blockers. This overlay can
+# run deterministic fixed-policy/fallback controls, not an LM-selected policy comparison.

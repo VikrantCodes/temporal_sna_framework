@@ -1,0 +1,153 @@
+# Benchmark v5: balanced anomaly families in validation and final test.
+base_config: app/config/settings.yaml
+
+run:
+  artifact_root: research_runs
+  max_windows: null
+
+frozen_baseline:
+  label: TRADITIONAL_BASELINE_v1
+  run_id: 4da9cd5a52b4
+  manifest: experiments/full_higgs_baseline_analysis/FULL_BASELINE_FREEZE_MANIFEST.json
+
+benchmark:
+  enabled: true
+  labels_path: null
+  train_fraction: 0.60
+  validation_fraction: 0.20
+  tolerance: 2
+  threshold_quantile: 0.95
+  seed: 42
+  volume_preservation_tolerance: 0.05
+  protocol:
+    name: balanced_all_types_v1
+    primary_seed_namespace: 42
+    guard_windows: 5
+    validation_seeds: [101, 201, 301, 401, 501, 601]
+    test_seeds: [1001, 1101, 1201, 1301, 1401, 1501]
+    anomaly_families:
+      - NODE_ACTIVITY_BURST
+      - EDGE_BURST
+      - COORDINATED_GROUP
+      - COMMUNITY_PERTURBATION
+      - TEMPORAL_DRIFT
+      - NETWORK_STRUCTURAL_CHANGE
+  injection_templates:
+    - anomaly_type: NODE_ACTIVITY_BURST
+      severity: medium
+      duration_windows: 1
+    - anomaly_type: EDGE_BURST
+      severity: medium
+      duration_windows: 1
+    - anomaly_type: COORDINATED_GROUP
+      severity: medium
+      duration_windows: 1
+    - anomaly_type: COMMUNITY_PERTURBATION
+      severity: medium
+      duration_windows: 1
+      mode: densify
+    - anomaly_type: TEMPORAL_DRIFT
+      severity: medium
+      duration_windows: 2
+      ramp_windows: 5
+      persist_windows: 2
+    - anomaly_type: NETWORK_STRUCTURAL_CHANGE
+      severity: medium
+      duration_windows: 1
+      mode: hub
+
+calibration:
+  enabled: true
+  objective: f1
+  candidate_quantiles: [0.50, 0.70, 0.80, 0.85, 0.90, 0.925, 0.95, 0.975, 0.99, 0.995]
+  max_false_alarm_rate: 0.20
+  min_precision: null
+
+statistics:
+  n_bootstrap: 2000
+
+agentic:
+  enabled: false
+  local_only: true
+  sample_size: 24
+  counterfactual_check: false
+  lm_studio:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: ""
+    timeout_seconds: 30
+    temperature: 0.2
+    max_tokens: 300
+
+risk_learning:
+  enabled: false
+  labels_path: null
+  n_estimators: 300
+  random_state: 42
+  min_samples_leaf: 2
+
+device:
+  policy: auto
+
+models:
+  ml.isolation_forest:
+    enabled: true
+    family: ml
+    n_estimators: 200
+    contamination: auto
+    random_state: 42
+
+  ml.one_class_svm:
+    enabled: true
+    family: ml
+    nu: 0.05
+    kernel: rbf
+    gamma: scale
+
+  dl.lstm_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 64
+    latent_dim: 32
+    epochs: 15
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+
+  gnn.temporal_gnn:
+    enabled: true
+    family: gnn
+    seq_len: 6
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 10
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+
+mitigation_comparison:
+  enabled: false
+  sample_size: 24
+  require_agentic: true
+  fixed_controls:
+    - name: fixed_no_action
+      action: NO_ACTION
+      parameters: {}
+    - name: fixed_edge_downweight_0_5
+      action: EDGE_DOWNWEIGHTING
+      parameters:
+        factor: 0.5
+    - name: fixed_edge_prune_50
+      action: EDGE_PRUNING
+      parameters:
+        max_edges: 50
+    - name: fixed_throttle_5
+      action: NODE_ACTIVITY_THROTTLING
+      parameters:
+        max_out_edges: 5
+    - name: fixed_isolation
+      action: SUBGRAPH_ISOLATION_SIMULATION
+      parameters:
+        community_id: -1

@@ -1,0 +1,11 @@
+run_id,seed,track,anomaly_type,severity,injection_id,window_id,risk_level,n_actions,n_accepted
+A_NODE_ACTIVITY_BURST_med_s42,42,A,NODE_ACTIVITY_BURST,medium,inj_ad82f85c,35,critical,5,1
+A_EDGE_BURST_med_s42,42,A,EDGE_BURST,medium,inj_a61534ff,45,critical,5,1
+A_COORDINATED_GROUP_med_s42,42,A,COORDINATED_GROUP,medium,inj_c38c501d,55,critical,5,2
+A_COMMUNITY_PERTURBATION_med_s42,42,A,COMMUNITY_PERTURBATION,medium,inj_ee5d003c,65,high,5,2
+A_TEMPORAL_DRIFT_med_s42,42,A,TEMPORAL_DRIFT,medium,inj_c012a2cf,90,medium,5,1
+A_NETWORK_STRUCTURAL_CHANGE_med_s42,42,A,NETWORK_STRUCTURAL_CHANGE,medium,inj_b93f8219,75,high,5,1
+B_EDGE_BURST_med_s42,42,B,EDGE_BURST,medium,inj_aef977f8,253,critical,5,1
+B_COORDINATED_GROUP_med_s42,42,B,COORDINATED_GROUP,medium,inj_22858c2f,264,critical,5,3
+B_COMMUNITY_PERTURBATION_med_s42,42,B,COMMUNITY_PERTURBATION,medium,inj_f6dcec80,270,high,5,2
+B_NETWORK_STRUCTURAL_CHANGE_med_s42,42,B,NETWORK_STRUCTURAL_CHANGE,medium,inj_9301d459,273,low,5,1

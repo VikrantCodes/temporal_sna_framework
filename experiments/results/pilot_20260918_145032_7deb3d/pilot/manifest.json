@@ -1,0 +1,39 @@
+{
+  "experiment_id": "pilot_20260918_145032_7deb3d",
+  "written_at": "2026-09-18T14:51:14.200956+00:00",
+  "kind": "pilot",
+  "dataset": "higgs",
+  "mode": "sample",
+  "track_a_events": 5000,
+  "track_b_events": 50000,
+  "window_minutes": 15,
+  "warmup_windows": 22,
+  "tolerance": 2,
+  "thresholds": [
+    0.4,
+    0.6,
+    0.8
+  ],
+  "detectors": [
+    "volume",
+    "sna",
+    "zscore",
+    "ewma",
+    "fusion"
+  ],
+  "anomaly_types": [
+    "EDGE_BURST",
+    "COORDINATED_GROUP"
+  ],
+  "severity": "medium",
+  "seeds": [
+    42,
+    100
+  ],
+  "total_runs": 8,
+  "total_runtime_seconds": 42.009,
+  "track_b_targets": {
+    "EDGE_BURST": 264,
+    "COORDINATED_GROUP": 270
+  }
+}

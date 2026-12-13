@@ -1,0 +1,19 @@
+# Optional: run only while LM Studio is serving the named model locally.
+# All model calls stay on 127.0.0.1; no remote API fallback is configured.
+agentic:
+  enabled: true
+  local_only: true
+  sample_size: 24
+  counterfactual_check: true
+  lm_studio:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: qwen/qwen3-4b-2507
+    timeout_seconds: 120
+    temperature: 0.2
+    max_tokens: 500
+
+mitigation_comparison:
+  enabled: true
+  sample_size: 24
+  require_agentic: true

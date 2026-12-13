@@ -1,0 +1,28 @@
+# Verify end-to-end orchestrator wiring without calling LM Studio or performing
+# counterfactual graph computations. This still builds real temporal/SNA evidence.
+models:
+  ml.isolation_forest:
+    enabled: false
+  ml.one_class_svm:
+    enabled: false
+  dl.lstm_autoencoder:
+    enabled: false
+  gnn.temporal_gnn:
+    enabled: false
+
+collective_controller:
+  enabled: true
+  sample_size: 8
+  counterfactual_verification: false
+  reasoner:
+    enabled: false
+  decision_policy:
+    min_available_detectors: 2
+    min_comparable_scores: 2
+    action_score_threshold: 0.70
+    no_action_score_threshold: 0.30
+    min_decision_agreement: 0.67
+    min_risk_score: 0.35
+  action_selection:
+    max_targets: 10
+  memory_max_records: 1000

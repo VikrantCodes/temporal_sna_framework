@@ -1,0 +1,220 @@
+{
+  "seed": 1,
+  "dataset_name": "higgs",
+  "dataset_mode": "sample",
+  "event_count": 5000,
+  "window_minutes": 15,
+  "warmup_windows": 22,
+  "anomaly_types": [
+    "NODE_ACTIVITY_BURST",
+    "EDGE_BURST"
+  ],
+  "injections": [
+    {
+      "anomaly_type": "NODE_ACTIVITY_BURST",
+      "target_window": 40,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 3,
+      "seed": 101
+    },
+    {
+      "anomaly_type": "EDGE_BURST",
+      "target_window": 55,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 0,
+      "seed": 201
+    }
+  ],
+  "tolerance": 2,
+  "detector_names": [
+    "volume",
+    "sna",
+    "zscore",
+    "ewma",
+    "fusion"
+  ],
+  "n_windows": 119,
+  "n_injections": 2,
+  "detector_metrics": {
+    "volume": {
+      "detector_name": "volume",
+      "n_windows": 119,
+      "n_injections": 2,
+      "true_positives": 1,
+      "false_positives": 4,
+      "false_negatives": 1,
+      "precision": 0.2,
+      "recall": 0.5,
+      "f1": 0.2857,
+      "false_alarm_rate": 0.0367,
+      "false_alarm_count": 4,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.1422,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_a1c8312f",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 40,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_0eb73c89",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": false,
+          "detection_delay": null
+        }
+      ]
+    },
+    "sna": {
+      "detector_name": "sna",
+      "n_windows": 119,
+      "n_injections": 2,
+      "true_positives": 2,
+      "false_positives": 9,
+      "false_negatives": 0,
+      "precision": 0.1818,
+      "recall": 1.0,
+      "f1": 0.3077,
+      "false_alarm_rate": 0.0826,
+      "false_alarm_count": 9,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.159,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_a1c8312f",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 40,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_0eb73c89",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": true,
+          "detection_delay": 0
+        }
+      ]
+    },
+    "zscore": {
+      "detector_name": "zscore",
+      "n_windows": 119,
+      "n_injections": 2,
+      "true_positives": 2,
+      "false_positives": 19,
+      "false_negatives": 0,
+      "precision": 0.0952,
+      "recall": 1.0,
+      "f1": 0.1739,
+      "false_alarm_rate": 0.1743,
+      "false_alarm_count": 19,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.2142,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_a1c8312f",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 40,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_0eb73c89",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": true,
+          "detection_delay": 0
+        }
+      ]
+    },
+    "ewma": {
+      "detector_name": "ewma",
+      "n_windows": 119,
+      "n_injections": 2,
+      "true_positives": 0,
+      "false_positives": 12,
+      "false_negatives": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_alarm_rate": 0.1101,
+      "false_alarm_count": 12,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0.0,
+      "pr_auc": 0.0851,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_a1c8312f",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 40,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_0eb73c89",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": false,
+          "detection_delay": null
+        }
+      ]
+    },
+    "fusion": {
+      "detector_name": "fusion",
+      "n_windows": 119,
+      "n_injections": 2,
+      "true_positives": 2,
+      "false_positives": 28,
+      "false_negatives": 0,
+      "precision": 0.0667,
+      "recall": 1.0,
+      "f1": 0.125,
+      "false_alarm_rate": 0.2569,
+      "false_alarm_count": 28,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.1141,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_a1c8312f",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 40,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_0eb73c89",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": true,
+          "detection_delay": 0
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 1.75,
+  "experiment_id": "test_module14",
+  "written_at": "2026-09-18T11:39:54.570711+00:00"
+}

@@ -1,0 +1,19 @@
+Field,Value
+Run ID,4da9cd5a52b4
+Dataset path,data/raw/higgs-activity_time.txt
+Dataset mode,full
+Total lines in source file,"563,069"
+Valid events processed,"555,481"
+Skipped events (invalid),"7,588"
+Skipped percentage,1.348%
+Time span (UTC),2012-07-01T00:00:00+00:00  →  2012-07-08T00:00:00+00:00
+Window size,15 min
+Number of windows,672
+Warm-up windows,22
+Online windows,650
+Runtime (s),3359.3
+Largest graph (nodes),9165
+Largest graph (edges),10276
+Largest graph window,315
+Final window id,671
+Final timestamp,2012-07-08T00:00:00+00:00

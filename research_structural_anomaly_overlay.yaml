@@ -1,0 +1,10 @@
+# Opt-in synthetic structural anomaly suite. These are controlled proxies, not
+# native labels for real abuse. Merge after the normal model-expansion overlays.
+benchmark:
+  protocol:
+    name: structural_anomaly_families_dev_v1
+    anomaly_families:
+      - STAR_PATTERN
+      - BRIDGE_NODE
+      - CASCADE_SHAPE
+      - SOCKPUPPET_CLUSTER

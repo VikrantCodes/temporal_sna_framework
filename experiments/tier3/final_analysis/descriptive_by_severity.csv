@@ -1,0 +1,4 @@
+severity,n,n_accepted,acceptance_rate,positive_reduction_rate,negative_reduction_rate,no_change_rate,mean_reduction_ratio,median_reduction_ratio,mean_mitigation_score,mean_intervention_cost,mean_baseline_score,mean_counterfactual_score,baseline_saturated_rate,counterfactual_saturated_rate
+high,200,1,0.005,0.515,0.275,0.21,-0.01564,0.000284,-0.1346,0.237919,0.768256,0.774353,0.9,0.0
+low,200,18,0.09,0.3,0.38,0.32,-0.094845,0.0,-0.189891,0.190091,0.60313,0.632947,0.4,0.0
+medium,200,23,0.115,0.295,0.46,0.245,-0.108529,0.0,-0.216845,0.216632,0.616326,0.642511,0.5,0.0

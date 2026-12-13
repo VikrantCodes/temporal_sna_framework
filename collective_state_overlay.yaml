@@ -1,0 +1,25 @@
+# Experimental overlay for a first local collective-state controller run.
+# Thresholds are initial development values, not validated production policy.
+# LM Studio must be running locally with the configured model loaded.
+collective_controller:
+  enabled: true
+  sample_size: 24
+  counterfactual_verification: true
+  reasoner:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: qwen/qwen3-4b-2507
+    timeout_seconds: 120
+    temperature: 0.1
+    max_tokens: 500
+  decision_policy:
+    min_available_detectors: 2
+    min_comparable_scores: 2
+    action_score_threshold: 0.70
+    no_action_score_threshold: 0.30
+    min_decision_agreement: 0.67
+    min_risk_score: 0.35
+    actionable_risk_levels: [medium, high, critical]
+  action_selection:
+    max_targets: 10
+  memory_max_records: 10000

@@ -1,0 +1,13 @@
+agentic:
+  sample_size: 24
+  counterfactual_check: true
+  lm_studio:
+    enabled: true
+    model: "qwen/qwen3-4b-2507"
+    timeout_seconds: 120
+    max_tokens: 500
+
+mitigation_comparison:
+  enabled: true
+  sample_size: 24
+  require_agentic: true

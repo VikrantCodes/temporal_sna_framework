@@ -1,0 +1,42 @@
+{
+  "experiment_id": "tier2_20260918_150946_9ebc66",
+  "kind": "tier2",
+  "n_runs": 150,
+  "n_failures": 0,
+  "by_track": {
+    "A": 90,
+    "B": 60
+  },
+  "by_anomaly_type": {
+    "NODE_ACTIVITY_BURST": 15,
+    "EDGE_BURST": 30,
+    "COORDINATED_GROUP": 30,
+    "COMMUNITY_PERTURBATION": 30,
+    "TEMPORAL_DRIFT": 15,
+    "NETWORK_STRUCTURAL_CHANGE": 30
+  },
+  "by_severity": {
+    "low": 50,
+    "medium": 50,
+    "high": 50
+  },
+  "vp_success": 60,
+  "vp_total": 60,
+  "per_injection_rows": 2250,
+  "expected_per_injection_rows": 2250,
+  "total_runtime_seconds": 1217.236,
+  "track_b_windows": {
+    "EDGE_BURST|low": 148,
+    "EDGE_BURST|medium": 166,
+    "EDGE_BURST|high": 209,
+    "COORDINATED_GROUP|low": 245,
+    "COORDINATED_GROUP|medium": 249,
+    "COORDINATED_GROUP|high": 253,
+    "COMMUNITY_PERTURBATION|low": 256,
+    "COMMUNITY_PERTURBATION|medium": 260,
+    "COMMUNITY_PERTURBATION|high": 264,
+    "NETWORK_STRUCTURAL_CHANGE|low": 267,
+    "NETWORK_STRUCTURAL_CHANGE|medium": 270,
+    "NETWORK_STRUCTURAL_CHANGE|high": 273
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "experiment_id": "tier3_20260918_203702_bb1dc4",
+  "kind": "tier3_full",
+  "n_configurations": 150,
+  "n_evaluations": 750,
+  "n_accepted": 192,
+  "n_rejected": 558,
+  "n_no_action": 150,
+  "runtime_seconds": 319.501,
+  "by_action": {
+    "NO_ACTION": {
+      "n": 150,
+      "acc": 150
+    },
+    "EDGE_DOWNWEIGHTING": {
+      "n": 150,
+      "acc": 9
+    },
+    "EDGE_PRUNING": {
+      "n": 150,
+      "acc": 25
+    },
+    "NODE_ACTIVITY_THROTTLING": {
+      "n": 150,
+      "acc": 1
+    },
+    "SUBGRAPH_ISOLATION_SIMULATION": {
+      "n": 150,
+      "acc": 7
+    }
+  },
+  "by_severity": {
+    "low": {
+      "n": 250,
+      "acc": 68
+    },
+    "medium": {
+      "n": 250,
+      "acc": 73
+    },
+    "high": {
+      "n": 250,
+      "acc": 51
+    }
+  },
+  "by_risk_level": {
+    "critical": {
+      "n": 425,
+      "acc": 100
+    },
+    "high": {
+      "n": 130,
+      "acc": 48
+    },
+    "medium": {
+      "n": 120,
+      "acc": 28
+    },
+    "low": {
+      "n": 75,
+      "acc": 16
+    }
+  },
+  "by_track": {
+    "A": {
+      "n": 450,
+      "acc": 116
+    },
+    "B": {
+      "n": 300,
+      "acc": 76
+    }
+  }
+}

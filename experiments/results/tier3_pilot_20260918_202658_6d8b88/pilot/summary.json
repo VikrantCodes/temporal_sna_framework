@@ -1,0 +1,7 @@
+{
+  "n_configs": 10,
+  "n_evaluations": 50,
+  "n_accepted": 15,
+  "n_rejected": 35,
+  "no_action_rows": 10
+}

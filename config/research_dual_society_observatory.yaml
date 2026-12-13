@@ -1,0 +1,65 @@
+project:
+  name: Comparative Social Observatory for Human and AI-Agent Networks
+  short_name: CSO-HAN
+  canonical_folder: comparative_social_observatory
+  schema_version: comparative_social_observatory_config_v1
+
+human_replay:
+  default_format: auto
+  default_window_minutes: 360
+  raw_text_persisted_by_default: false
+  pseudonymize_source_identifiers: true
+  require_timestamp: true
+  local_files_only: true
+
+ai_society:
+  initial_agents: 80
+  events_per_window: 80  # Independent of human event counts; change only as a predeclared design parameter.
+  max_spawned_agents: 20
+  spawn_every_windows: 36
+  rule_based_population: true
+  llm_text_generation: optional_sampled_local_only
+  default_lm_studio_base_url: http://127.0.0.1:1234
+  default_lm_studio_model: qwen/qwen3-4b-2507
+  lm_studio_enabled_by_default: false  # opt in with --lm-model; no implicit model calls
+  llm_every_n_windows: 12
+  conditioning_mode: compare  # default executes matched isolated control + past-only human-timeline treatment
+  human_context_window_hours: 6
+  pass_human_identity_or_edges_to_ai_policy_or_llm: false
+  pass_human_raw_text_or_labels_to_ai_policy_or_llm: false
+  allow_past_only_human_aggregate_context_in_timeline_conditioned_arm: true
+  isolated_control_excludes_all_human_activity_context: true
+  cascade_ttl_hours: 72
+  default_injections_per_family: 1
+  injection_families:
+    - NODE_ACTIVITY_BURST
+    - EDGE_BURST
+    - COORDINATED_GROUP
+    - TEMPORAL_DRIFT
+    - STAR_PATTERN
+    - BRIDGE_NODE
+    - CASCADE_SHAPE
+    - SOCKPUPPET_CLUSTER
+    - COMMUNITY_PERTURBATION
+    - NETWORK_STRUCTURAL_CHANGE
+
+comparison:
+  divergence_warmup_windows: 5
+  divergence_z_threshold: 2.0
+  bootstrap_samples: 2000
+  rolling_baseline_uses_current_window: false
+  only_compare_content_for_exact_same_window_stimulus_ids: true
+
+validity:
+  clinical_validity_applicable: false
+  human_native_anomaly_labels_assumed_available: false
+  independent_risk_impact_labels_assumed_available: false
+  divergence_flags_are_ground_truth: false
+  injection_labels_generalize_to_humans: false
+  mitigation_effectiveness_observed: false
+  confirmatory_holdout_consumed_by_this_module: false
+
+storage:
+  database_filename: dual_society.sqlite3
+  separate_from_existing_framework_database: true
+  composite_society_node_foreign_keys: true

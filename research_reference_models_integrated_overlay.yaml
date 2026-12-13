@@ -1,0 +1,25 @@
+# Opt-in developer comparison. Does not silently register reference models in other runs.
+streaming_metrics:
+  enabled: true
+  capture_events: true
+
+models:
+  ml.midas_edge_stream_reference:
+    enabled: true
+    family: reference
+    input_type: event_stream
+    feature_view: event_stream
+    smoothing: 1.0
+  gnn.tgat_temporal_reference:
+    enabled: true
+    family: reference
+    feature_view: core
+    window: 8
+    temperature: 1.0
+  gnn.dominant_feature_reconstruction_reference:
+    enabled: true
+    family: reference
+    feature_view: core
+
+# MIDAS consumes source/target/timestamp event rows and scores prequentially.
+# TGAT/DOMINANT-inspired modules consume core numeric feature tables; none is paper-exact.

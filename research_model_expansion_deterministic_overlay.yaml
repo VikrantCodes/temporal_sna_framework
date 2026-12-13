@@ -1,0 +1,7 @@
+# Add this overlay after research_model_expansion_overlay.yaml for reproducible
+# sparse-attention GNN runs on Apple MPS. When torch deterministic algorithms are
+# enabled, the model uses CPU for its index_add aggregation operations because
+# PyTorch warns that those MPS operations are not deterministic.
+models:
+  gnn.sparse_attention_temporal:
+    deterministic_mps_fallback: cpu

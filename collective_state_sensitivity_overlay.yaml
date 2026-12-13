@@ -1,0 +1,28 @@
+# Development-only policy sensitivity study.
+# Uses chronological VALIDATION windows to compare thresholds and gate semantics.
+# Does not use LM Studio for action choice; one fixed action is counterfactually
+# tested on graph copies so all variants share comparable action-level evidence.
+collective_controller:
+  enabled: true
+  sample_partition: validation
+  sample_size: 0  # evaluate every labeled validation window
+  counterfactual_verification: true
+  reasoner:
+    enabled: false
+  decision_policy:
+    min_available_detectors: 2
+    min_comparable_scores: 2
+    action_score_threshold: 0.70
+    no_action_score_threshold: 0.30
+    min_decision_agreement: 0.67
+    min_risk_score: 0.35
+    actionable_risk_levels: [medium, high, critical]
+    risk_gate_mode: level_and_score
+    risk_gate_order: score_first
+  decision_sensitivity:
+    enabled: true
+    require_validation_protocol: true
+    counterfactual_action:
+      action: EDGE_DOWNWEIGHTING
+      parameters:
+        factor: 0.5

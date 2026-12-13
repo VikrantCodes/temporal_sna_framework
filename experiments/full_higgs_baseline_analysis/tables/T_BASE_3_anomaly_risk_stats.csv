@@ -1,0 +1,16 @@
+Statistic,Value
+Online windows,650
+Anomaly score mean,0.5133
+Anomaly score median,0.5247
+Anomaly score min,0.1240
+Anomaly score max,0.9810
+Anomaly score std,0.1769
+Risk score mean,0.5533
+Risk score median,0.5719
+Risk score min,0.1916
+Risk score max,0.9393
+Risk score std,0.1572
+Risk level: low,82
+Risk level: medium,293
+Risk level: high,242
+Risk level: critical,33

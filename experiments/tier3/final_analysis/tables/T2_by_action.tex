@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Per-action intervention summary (600 actual interventions; NO_ACTION controls excluded). Percentages use each action's n as the denominator. RR = reduction ratio; MS = mitigation score.}
+\label{tab:tier3_by_action}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Action & n & accepted & acc\_rate & mean\_RR & median\_RR & mean\_cost & mean\_MS & pos\_rate & neg\_rate & nc\_rate \\
+\midrule
+EDGE_DOWNWEIGHTING & 150 & 9 & 0.0600 & -0.0794 & +0.0011 & 0.4300 & -0.2944 & 0.5800 & 0.4200 & 0.0000 \\
+EDGE_PRUNING & 150 & 25 & 0.1667 & -0.0810 & -0.0274 & 0.2704 & -0.2162 & 0.4333 & 0.5667 & 0.0000 \\
+NODE_ACTIVITY_THROTTLING & 150 & 1 & 0.0067 & -0.0624 & +0.0000 & 0.1176 & -0.1212 & 0.2867 & 0.2133 & 0.5000 \\
+SUBGRAPH_ISOLATION_SIMULATION & 150 & 7 & 0.0467 & -0.0693 & +0.0000 & 0.0416 & -0.0901 & 0.1800 & 0.2867 & 0.5333 \\
+\bottomrule
+\end{tabular}
+\end{table}

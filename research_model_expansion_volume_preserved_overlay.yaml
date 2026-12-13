@@ -1,0 +1,37 @@
+# Matched volume-preserving robustness condition for the expanded research profile.
+# Apply after research_model_expansion_overlay.yaml and then the deterministic GNN overlay.
+# Same six families, severities, durations, and modes as the primary profile;
+# only preserve_volume changes, enabling a paired volume-cue ablation.
+run:
+  artifact_root: research_runs/model_expansion_volume_preserved_v1
+benchmark:
+  volume_preservation_tolerance: 0.05
+  injection_templates:
+    - anomaly_type: NODE_ACTIVITY_BURST
+      severity: medium
+      duration_windows: 1
+      preserve_volume: true
+    - anomaly_type: EDGE_BURST
+      severity: medium
+      duration_windows: 1
+      preserve_volume: true
+    - anomaly_type: COORDINATED_GROUP
+      severity: medium
+      duration_windows: 1
+      preserve_volume: true
+    - anomaly_type: COMMUNITY_PERTURBATION
+      severity: medium
+      duration_windows: 1
+      mode: densify
+      preserve_volume: true
+    - anomaly_type: TEMPORAL_DRIFT
+      severity: medium
+      duration_windows: 2
+      ramp_windows: 5
+      persist_windows: 2
+      preserve_volume: true
+    - anomaly_type: NETWORK_STRUCTURAL_CHANGE
+      severity: medium
+      duration_windows: 1
+      mode: hub
+      preserve_volume: true

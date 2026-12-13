@@ -1,0 +1,143 @@
+{
+  "1A_diff_columns": [
+    "counterfactual_saturated"
+  ],
+  "1A_diff_only_counterfactual_saturated": true,
+  "1B_n_field_values_changed": 90,
+  "1B_exactly_90_changed": true,
+  "1C_changed_rows_all_no_action": true,
+  "1C_n_changed_rows": 90,
+  "1D_summary_corrected_rows": 50,
+  "1D_exactly_50_rows": true,
+  "1E_n_no_action_groups": 10,
+  "1E_exactly_10_no_action_groups": true,
+  "1F_no_action_sat_mismatch_groups": 0,
+  "1F_all_no_action_sat_match": true,
+  "1G_aggregate_summary_keys": [
+    "by_action",
+    "by_action.EDGE_DOWNWEIGHTING",
+    "by_action.EDGE_DOWNWEIGHTING.acc",
+    "by_action.EDGE_DOWNWEIGHTING.n",
+    "by_action.EDGE_PRUNING",
+    "by_action.EDGE_PRUNING.acc",
+    "by_action.EDGE_PRUNING.n",
+    "by_action.NODE_ACTIVITY_THROTTLING",
+    "by_action.NODE_ACTIVITY_THROTTLING.acc",
+    "by_action.NODE_ACTIVITY_THROTTLING.n",
+    "by_action.NO_ACTION",
+    "by_action.NO_ACTION.acc",
+    "by_action.NO_ACTION.n",
+    "by_action.SUBGRAPH_ISOLATION_SIMULATION",
+    "by_action.SUBGRAPH_ISOLATION_SIMULATION.acc",
+    "by_action.SUBGRAPH_ISOLATION_SIMULATION.n",
+    "by_risk_level",
+    "by_risk_level.critical",
+    "by_risk_level.critical.acc",
+    "by_risk_level.critical.n",
+    "by_risk_level.high",
+    "by_risk_level.high.acc",
+    "by_risk_level.high.n",
+    "by_risk_level.low",
+    "by_risk_level.low.acc",
+    "by_risk_level.low.n",
+    "by_risk_level.medium",
+    "by_risk_level.medium.acc",
+    "by_risk_level.medium.n",
+    "by_severity",
+    "by_severity.high",
+    "by_severity.high.acc",
+    "by_severity.high.n",
+    "by_severity.low",
+    "by_severity.low.acc",
+    "by_severity.low.n",
+    "by_severity.medium",
+    "by_severity.medium.acc",
+    "by_severity.medium.n",
+    "by_track",
+    "by_track.A",
+    "by_track.A.acc",
+    "by_track.A.n",
+    "by_track.B",
+    "by_track.B.acc",
+    "by_track.B.n",
+    "experiment_id",
+    "kind",
+    "n_accepted",
+    "n_configurations",
+    "n_evaluations",
+    "n_no_action",
+    "n_rejected",
+    "runtime_seconds"
+  ],
+  "1G_saturation_dependent_keys": [],
+  "1G_aggregate_independent_of_saturation": true,
+  "5A_n_configurations": 150,
+  "5A_expected_150": true,
+  "5B_n_evaluations": 750,
+  "5B_expected_750": true,
+  "5C_n_no_action_rows": 150,
+  "5C_expected_150": true,
+  "5D_n_intervention_rows": 600,
+  "5D_expected_600": true,
+  "5E_n_original_mismatches": 90,
+  "5E_expected_90": true,
+  "5F_n_corrected_mismatches": 0,
+  "5F_expected_0": true,
+  "5G_summary_groups": 50,
+  "5G_expected_50": true,
+  "5H_no_action_summary_groups": 10,
+  "5H_expected_10": true,
+  "5I_no_action_summary_sat_match": true,
+  "5J_original_raw_sha256": "647d636aec57291ba74fa7080f04df99216eccb13380cd5d62238bb5d9a05c02",
+  "5K_corrected_only_90_diffs": true,
+  "5L_aggregate_status": "unchanged_no_saturation_dependency",
+  "accepted_actual_interventions": 42,
+  "accepted_expected_42": true,
+  "by_action_original": {
+    "EDGE_DOWNWEIGHTING": {
+      "n": 150,
+      "acc": 9
+    },
+    "EDGE_PRUNING": {
+      "n": 150,
+      "acc": 25
+    },
+    "NODE_ACTIVITY_THROTTLING": {
+      "n": 150,
+      "acc": 1
+    },
+    "NO_ACTION": {
+      "n": 150,
+      "acc": 150
+    },
+    "SUBGRAPH_ISOLATION_SIMULATION": {
+      "n": 150,
+      "acc": 7
+    }
+  },
+  "by_action_corrected": {
+    "EDGE_DOWNWEIGHTING": {
+      "n": 150,
+      "acc": 9
+    },
+    "EDGE_PRUNING": {
+      "n": 150,
+      "acc": 25
+    },
+    "NODE_ACTIVITY_THROTTLING": {
+      "n": 150,
+      "acc": 1
+    },
+    "NO_ACTION": {
+      "n": 150,
+      "acc": 150
+    },
+    "SUBGRAPH_ISOLATION_SIMULATION": {
+      "n": 150,
+      "acc": 7
+    }
+  },
+  "by_action_unchanged": true,
+  "FAILED_CHECKS": [],
+  "VERDICT": "PASS"
+}

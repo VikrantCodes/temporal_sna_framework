@@ -1,0 +1,6 @@
+# Optional Leiden for the non-invasive Pipeline observer only.
+# This does not alter the frozen core SNA community detector. Requires igraph + leidenalg.
+sna_community_observer:
+  algorithm: leiden
+streaming_metrics:
+  enabled: true

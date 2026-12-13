@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Temporal SNA — Technical Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0f16; --surface: #121826; --card: #182030;
+    --text: #e7ecf5; --muted: #8a94a8; --muted2: #58627a;
+    --accent: #6d8cff; --warn: #f0b429; --high: #ff9d3a;
+    --crit: #ff5c5c; --ok: #39d98a; --line: #232c40;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+  header { padding: 14px 24px; border-bottom: 1px solid var(--line);
+           display: flex; justify-content: space-between; align-items: center;
+           background: var(--surface); position: sticky; top: 0; z-index: 10; }
+  header .brand { display: flex; align-items: center; gap: 18px; }
+  header h1 { margin: 0; font-size: 15px; letter-spacing: 0.03em; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { font-size: 12px; padding: 5px 12px; border-radius: 6px;
+           text-decoration: none; color: var(--muted);
+           border: 1px solid transparent; }
+  .nav a:hover { color: var(--text); background: var(--card); }
+  .nav a.active { background: var(--accent); color: white; }
+  .status { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+         background: var(--crit); }
+  .dot.on { background: var(--ok); }
+  .mode-badge { display: inline-block; font-size: 11px;
+                padding: 3px 8px; border-radius: 6px; background: #232c40;
+                color: var(--text); font-weight: 600; letter-spacing: 0.05em; }
+
+  .controls { padding: 10px 24px; border-bottom: 1px solid var(--line);
+              display: flex; gap: 8px; align-items: center; background: var(--surface); }
+  .controls button { background: var(--card); color: var(--text);
+                     border: 1px solid var(--line); border-radius: 8px;
+                     padding: 6px 14px; font-size: 12px; font-weight: 600;
+                     cursor: pointer; font-family: inherit; }
+  .controls button:hover:not(:disabled) { background: #232c40; border-color: var(--accent); }
+  .controls button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .controls button.primary { background: var(--accent); color: white;
+                             border-color: var(--accent); }
+  .controls .spacer { flex: 1; }
+  .controls label { font-size: 12px; color: var(--muted); }
+  .controls select { background: var(--card); color: var(--text);
+                     border: 1px solid var(--line); border-radius: 8px;
+                     padding: 6px 10px; font-size: 12px; font-family: inherit; }
+
+  .info-strip { padding: 8px 24px; border-bottom: 1px solid var(--line);
+                display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+                font-size: 12px; background: var(--bg); }
+  .info-strip .badge { padding: 3px 10px; border-radius: 6px;
+                       background: #232c40; font-weight: 700; font-size: 11px;
+                       letter-spacing: 0.05em; }
+  .info-strip .badge.state-IDLE { background: #2a3040; color: var(--muted); }
+  .info-strip .badge.state-RUNNING { background: #103a2a; color: var(--ok); }
+  .info-strip .badge.state-PAUSED { background: #3a2a10; color: var(--warn); }
+  .info-strip .badge.state-STOPPED { background: #3a1a1a; color: var(--crit); }
+  .info-strip .badge.state-FINISHED { background: #1a2a3a; color: var(--accent); }
+  .info-strip .kv { display: inline-flex; gap: 6px; align-items: baseline; }
+  .info-strip .kv .k { color: var(--muted); }
+  .info-strip .kv .v { font-family: monospace; font-weight: 600; }
+
+  main { padding: 20px 24px; display: grid; gap: 16px;
+         grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line);
+          border-radius: 14px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 12px; color: var(--muted);
+             text-transform: uppercase; letter-spacing: 0.08em; }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  .span4 { grid-column: span 4; }
+
+  .metric { display: flex; justify-content: space-between;
+            padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 12px; }
+  .metric:last-child { border-bottom: 0; }
+  .metric .k { color: var(--muted); }
+  .metric .v { font-weight: 600; font-family: monospace; }
+
+  .risk-low { color: var(--ok); }
+  .risk-medium { color: var(--warn); }
+  .risk-high { color: var(--high); }
+  .risk-critical { color: var(--crit); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 8px; text-align: left;
+           border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 11px;
+       text-transform: uppercase; letter-spacing: 0.05em; }
+  .feed { max-height: 380px; overflow-y: auto; }
+  .row-anomaly { background: rgba(255,92,92,0.08); }
+  .row-accept { background: rgba(57,217,138,0.06); }
+  .row-warmup { background: rgba(138,148,168,0.06); color: var(--muted); }
+  .row-boundary { background: rgba(138,148,168,0.10); border-left: 3px solid #8a94a8; }
+  tr[data-clickable] { cursor: pointer; }
+  tr[data-clickable]:hover { background: rgba(109,140,255,0.10); }
+  .score-badge { padding: 2px 6px; border-radius: 6px; background: #232c40;
+                 font-family: monospace; font-size: 11px; }
+  .tag { padding: 2px 8px; border-radius: 999px; font-size: 10px;
+         font-weight: 700; letter-spacing: 0.05em; }
+  .tag-warmup { background: #2a3040; color: var(--muted); }
+  .tag-ok { background: rgba(57,217,138,0.15); color: var(--ok); }
+  .tag-no { background: rgba(138,148,168,0.15); color: var(--muted); }
+
+  .chart-wrap { background: #0e1422; border: 1px solid var(--line);
+                border-radius: 10px; padding: 8px; }
+  .chart-wrap canvas { display: block; width: 100%; height: 200px; }
+
+  footer { padding: 12px 24px; color: var(--muted); font-size: 11px;
+           border-top: 1px solid var(--line); }
+
+  @media (max-width: 1100px) {
+    main { grid-template-columns: repeat(2, 1fr); }
+    .span3, .span4 { grid-column: span 2; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Temporal SNA — Technical Dashboard<span id="mode-badge" class="mode-badge" style="display:none"></span></h1>
+    <nav class="nav">
+      <a href="/dashboard" class="active">Technical View</a>
+      <a href="/monitor">Monitoring View</a>
+    </nav>
+  </div>
+  <div class="status"><span id="dot" class="dot"></span><span id="status-text">connecting…</span></div>
+</header>
+
+<div class="controls">
+  <button id="btn-start" class="primary">Start New Replay</button>
+  <button id="btn-pause">Pause</button>
+  <button id="btn-resume">Resume</button>
+  <button id="btn-stop">Stop</button>
+  <button id="btn-reset">Reset</button>
+  <div class="spacer"></div>
+  <label for="run-select">Saved run</label>
+  <select id="run-select" title="Select a completed persisted run"></select>
+  <button id="btn-load-run">Load</button>
+  <label for="speed-select">Speed</label>
+  <select id="speed-select">
+    <option value="0.5">0.5x</option>
+    <option value="1" selected>1x</option>
+    <option value="2">2x</option>
+    <option value="5">5x</option>
+    <option value="10">10x</option>
+  </select>
+</div>
+
+<div class="info-strip">
+  <span class="badge state-IDLE" id="info-state">IDLE</span>
+  <span id="info-boundary" class="badge" style="display:none;background:#2a3040;color:#8a94a8;">SAMPLE BOUNDARY</span>
+  <span class="kv"><span class="k">Run</span><span class="v" id="info-run">–</span></span>
+  <span class="kv"><span class="k">Window</span><span class="v" id="info-window">–</span></span>
+  <span class="kv"><span class="k">Time</span><span class="v" id="info-time">–</span></span>
+  <span class="kv"><span class="k">Events (win)</span><span class="v" id="info-wincount">–</span></span>
+  <span class="kv"><span class="k">Processed</span><span class="v" id="info-total">0</span></span>
+  <span class="kv"><span class="k">Total windows</span><span class="v" id="info-totwin">–</span></span>
+  <span class="kv"><span class="k">Speed</span><span class="v" id="info-speed">1x</span></span>
+</div>
+
+<main>
+
+  <div class="card span2">
+    <h2>Run information</h2>
+    <div id="run-info">
+      <div class="metric"><span class="k">Run ID</span><span class="v" id="ri-run">–</span></div>
+      <div class="metric"><span class="k">Dataset</span><span class="v" id="ri-dataset">–</span></div>
+      <div class="metric"><span class="k">Mode</span><span class="v" id="ri-mode">–</span></div>
+      <div class="metric"><span class="k">Window size</span><span class="v" id="ri-winsize">–</span></div>
+      <div class="metric"><span class="k">Current window</span><span class="v" id="ri-curwin">–</span></div>
+      <div class="metric"><span class="k">Current timestamp</span><span class="v" id="ri-curts">–</span></div>
+      <div class="metric"><span class="k">Processed events</span><span class="v" id="ri-events">0</span></div>
+      <div class="metric"><span class="k">Replay state</span><span class="v" id="ri-state">IDLE</span></div>
+    </div>
+  </div>
+
+  <div class="card span2">
+    <h2>Current network structure</h2>
+    <div id="net-struct">
+      <div class="metric"><span class="k">Nodes</span><span class="v" id="ns-nodes">–</span></div>
+      <div class="metric"><span class="k">Edges</span><span class="v" id="ns-edges">–</span></div>
+      <div class="metric"><span class="k">Density</span><span class="v" id="ns-density">–</span></div>
+      <div class="metric"><span class="k">Average degree</span><span class="v" id="ns-deg">–</span></div>
+      <div class="metric"><span class="k">Clustering</span><span class="v" id="ns-clust">–</span></div>
+      <div class="metric"><span class="k">Modularity</span><span class="v" id="ns-mod">–</span></div>
+      <div class="metric"><span class="k">Communities</span><span class="v" id="ns-comms">–</span></div>
+    </div>
+  </div>
+
+  <div class="card span2">
+    <h2>Detector diagnostics</h2>
+    <table>
+      <thead>
+        <tr><th>Detector</th><th>Score</th><th>Threshold</th><th>Status</th><th>Ready</th></tr>
+      </thead>
+      <tbody id="det-body">
+        <tr><td colspan="5" style="color:#58627a;">waiting for data</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card span2">
+    <h2>Anomaly evidence</h2>
+    <div class="metric"><span class="k">Anomaly ID</span><span class="v" id="ae-id">–</span></div>
+    <div class="metric"><span class="k">Level</span><span class="v" id="ae-level">–</span></div>
+    <div class="metric"><span class="k">Sources</span><span class="v" id="ae-sources">–</span></div>
+    <div class="metric"><span class="k">Affected nodes</span><span class="v" id="ae-nodes">–</span></div>
+    <div class="metric"><span class="k">Affected communities</span><span class="v" id="ae-comms">–</span></div>
+    <div style="margin-top:10px;">
+      <table>
+        <thead>
+          <tr><th>Feature</th><th>Actual value</th><th>Z-score</th><th>Source</th></tr>
+        </thead>
+        <tbody id="features-body">
+          <tr><td colspan="4" style="color:#58627a;">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card span2">
+    <h2>Anomaly score — last 60 windows</h2>
+    <div class="chart-wrap"><canvas id="anomaly-chart"></canvas></div>
+    <div style="color:#8a94a8;font-size:11px;margin-top:8px;">Dashed lines: medium / high / critical anomaly-risk score boundaries (0.50 / 0.75 / 0.90, when an anomaly is flagged).</div>
+  </div>
+
+  <div class="card span2">
+    <h2>Network trend — last 60 windows</h2>
+    <div style="margin-bottom:8px;">
+      <label for="trend-metric" style="font-size:11px;color:var(--muted);">Metric:</label>
+      <select id="trend-metric" style="background:var(--card);color:var(--text);
+              border:1px solid var(--line);border-radius:6px;padding:4px 8px;
+              font-size:12px;font-family:inherit;">
+        <option value="nodes">Nodes</option>
+        <option value="edges">Edges</option>
+        <option value="density">Density</option>
+        <option value="avg_degree">Average degree</option>
+        <option value="clustering">Clustering</option>
+        <option value="modularity">Modularity</option>
+        <option value="communities">Communities</option>
+      </select>
+    </div>
+    <div class="chart-wrap"><canvas id="network-chart"></canvas></div>
+  </div>
+
+  <div class="card span2">
+    <h2>Risk analysis</h2>
+    <div class="metric"><span class="k">Risk score</span><span class="v" id="ra-score">–</span></div>
+    <div class="metric"><span class="k">Risk level</span><span class="v" id="ra-level">–</span></div>
+    <div class="metric"><span class="k">Persistence</span><span class="v" id="ra-persist">–</span></div>
+    <div class="metric"><span class="k">Detector sources</span><span class="v" id="ra-sources">–</span></div>
+    <div style="margin-top:8px;font-size:12px;color:var(--muted);">Factors</div>
+    <div id="ra-factors">
+      <div class="metric"><span class="k">–</span><span class="v">–</span></div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--muted);">Explanation</div>
+    <div id="ra-explanation" style="margin-top:4px;font-size:12px;
+         font-family:monospace;color:var(--text);">–</div>
+  </div>
+
+  <div class="card span2">
+    <h2>Mitigation / counterfactual</h2>
+    <div class="metric"><span class="k">Action</span><span class="v" id="mt-action">–</span></div>
+    <div class="metric"><span class="k">Source</span><span class="v" id="mt-source">–</span></div>
+    <div class="metric"><span class="k">Baseline anomaly</span><span class="v" id="mt-baseline">–</span></div>
+    <div class="metric"><span class="k">Counterfactual anomaly</span><span class="v" id="mt-cf">–</span></div>
+    <div class="metric"><span class="k">Reduction</span><span class="v" id="mt-red">–</span></div>
+    <div class="metric"><span class="k">Reduction %</span><span class="v" id="mt-redpct">–</span></div>
+    <div class="metric"><span class="k">Intervention cost</span><span class="v" id="mt-cost">–</span></div>
+    <div class="metric"><span class="k">Mitigation score</span><span class="v" id="mt-mscore">–</span></div>
+    <div class="metric"><span class="k">Accepted</span><span class="v" id="mt-accepted">–</span></div>
+    <div class="metric"><span class="k">CF evaluated</span><span class="v" id="mt-cfev">–</span></div>
+  </div>
+
+  <div class="card span4">
+    <h2>Live window feed</h2>
+    <div class="feed">
+      <table>
+        <thead>
+          <tr>
+            <th>W</th><th>Time</th><th>Nodes</th><th>Edges</th><th>Density</th>
+            <th>Clustering</th><th>Modularity</th><th>Anomaly</th>
+            <th>Risk</th><th>Action</th><th>Δ anomaly</th><th>Reduction %</th>
+            <th>CF</th><th>Accepted</th>
+          </tr>
+        </thead>
+        <tbody id="feed-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card span4">
+    <h2>Technical alerts (risk = high / critical)</h2>
+    <div class="feed">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th><th>W</th><th>Anomaly</th><th>Risk score</th>
+            <th>Risk level</th><th>Detector sources</th><th>Action</th><th>Decision</th>
+          </tr>
+        </thead>
+        <tbody id="tech-alerts-body">
+          <tr><td colspan="8" style="color:#58627a;">No alerts yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ============================================================
+     Window detail modal
+============================================================ -->
+<div id="win-modal" style="display:none; position:fixed; inset:0; z-index:100;
+     background:rgba(0,0,0,0.55); align-items:center; justify-content:center;">
+  <div style="background:var(--card); border:1px solid var(--line);
+       border-radius:14px; padding:24px; max-width:820px; width:92%;
+       max-height:86vh; overflow-y:auto; color:var(--text);
+       font-size:13px; box-shadow:0 10px 40px rgba(0,0,0,0.4);">
+    <div style="display:flex; justify-content:space-between; align-items:center;
+         margin-bottom:16px;">
+      <h2 style="margin:0; font-size:15px; letter-spacing:0.03em;">
+        Window <span id="wm-window">–</span> details
+      </h2>
+      <button id="wm-close" style="background:transparent; color:var(--muted);
+              border:1px solid var(--line); border-radius:6px; padding:4px 12px;
+              cursor:pointer; font-size:12px;">Close</button>
+    </div>
+    <div id="wm-body"></div>
+  </div>
+</div>
+
+<footer>Temporal SNA Framework • Technical view</footer>
+
+<script>
+/* ============================================================
+   DOM references
+============================================================ */
+const feedBody    = document.getElementById("feed-body");
+const modeBadge   = document.getElementById("mode-badge");
+const trendMetric = document.getElementById("trend-metric");
+
+/* ============================================================
+   State
+============================================================ */
+let ws = null, reconnectTimer = null;
+let currentRunId = null;
+let currentMode = "unknown";
+let currentSampleEvents = null;
+let replayState = "IDLE";
+let currentSpeed = 1.0;
+let lastProcessed = 0;
+let lastWinCount = null;
+let lastWindowId = null;
+let lastTimestamp = null;
+let lastTotalWindows = 0;
+let historicalLoaded = false;
+
+let thresholds = {
+  risk: { medium: 0.35, high: 0.60, critical: 0.80 },
+  anomaly_z: 3.0,
+  ewma_cusum_h: 5.0,
+  anomaly_risk_boundaries: { medium: 0.50, high: 0.75, critical: 0.90 },
+};
+
+const anomalyHistory = [];
+const riskHistory = [];
+const networkHistory = [];
+const techAlerts = [];
+const MAX_TREND = 60;
+const MAX_ALERTS = 200;
+
+/* In-memory store of full payloads by window_id for click-to-inspect. */
+const windowStore = new Map();
+const MAX_STORED_WINDOWS = 300;
+
+/* Rolling event counts to help detect the terminal sample-boundary window. */
+const recentEventCounts = [];
+
+/* ============================================================
+   Helpers
+============================================================ */
+function setStatus(on, text) {
+  document.getElementById("dot").classList.toggle("on", on);
+  document.getElementById("status-text").textContent = text;
+}
+function setModeBadge(mode, sampleEvents) {
+  currentMode = mode; currentSampleEvents = sampleEvents;
+  if (mode === "sample") {
+    modeBadge.style.display = "inline-block";
+    modeBadge.textContent = `SAMPLE MODE — ${sampleEvents} events`;
+    modeBadge.style.background = "#3a2a10"; modeBadge.style.color = "#f0b429";
+  } else if (mode === "full") {
+    modeBadge.style.display = "inline-block";
+    modeBadge.textContent = "FULL DATA MODE";
+    modeBadge.style.background = "#103a2a"; modeBadge.style.color = "#39d98a";
+  } else if (mode === "historical") {
+    modeBadge.style.display = "inline-block";
+    modeBadge.textContent = "HISTORICAL RUN — READ ONLY";
+    modeBadge.style.background = "#2a3040"; modeBadge.style.color = "#aeb9cc";
+  } else {
+    modeBadge.style.display = "none";
+  }
+}
+function riskClass(l) { return "risk-" + (l || "low"); }
+function fmt(x, d = 4) {
+  if (x === null || x === undefined) return "–";
+  return Number(x).toFixed(d);
+}
+function pad(n) { return String(n).padStart(2, "0"); }
+function fmtTime(iso) {
+  if (!iso) return "–";
+  try {
+    const d = new Date(iso);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} `
+         + `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  } catch { return iso; }
+}
+function fmtHM(iso) {
+  if (!iso) return "–";
+  try {
+    const d = new Date(iso);
+    return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  } catch { return "–"; }
+}
+
+/* Defensive feature lookups — never invent a value. */
+function _pickFeatureValue(f) {
+  const keys = [
+    "value", "actual", "actual_value", "current",
+    "raw", "observed", "feature_value", "mean",
+  ];
+  for (const k of keys) {
+    const v = f[k];
+    if (v !== undefined && v !== null && !Number.isNaN(Number(v))) return Number(v);
+  }
+  return null;
+}
+function _pickFeatureZ(f) {
+  const keys = ["z", "z_score", "zscore", "deviation", "score"];
+  for (const k of keys) {
+    const v = f[k];
+    if (v !== undefined && v !== null && !Number.isNaN(Number(v))) return Number(v);
+  }
+  return null;
+}
+
+/* Rolling event count tracker for boundary detection. */
+function pushEventCount(n) {
+  recentEventCounts.push(Number(n) || 0);
+  if (recentEventCounts.length > 10) recentEventCounts.shift();
+}
+function isSampleBoundaryWindow(msg) {
+  if (currentMode !== "sample") return false;
+  if (currentSampleEvents == null) return false;
+  if (msg.processed_events == null) return false;
+  if (msg.processed_events < currentSampleEvents) return false;
+  if (recentEventCounts.length < 3) return false;
+  const recent = recentEventCounts.slice(-8);
+  const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+  return Number(msg.window_event_count || 0) < 0.3 * avg;
+}
+
+/* Full payload cache for click-to-inspect. */
+function storeWindow(msg) {
+  windowStore.set(msg.window_id, msg);
+  if (windowStore.size > MAX_STORED_WINDOWS) {
+    const oldest = Math.min(...windowStore.keys());
+    windowStore.delete(oldest);
+  }
+}
+
+/* ============================================================
+   Controls
+============================================================ */
+function updateControlStates() {
+  const s = replayState;
+  document.getElementById("btn-start").disabled  = !(s === "IDLE" || s === "STOPPED" || s === "FINISHED");
+  document.getElementById("btn-pause").disabled  = s !== "RUNNING";
+  document.getElementById("btn-resume").disabled = s !== "PAUSED";
+  document.getElementById("btn-stop").disabled   = !(s === "RUNNING" || s === "PAUSED");
+  document.getElementById("btn-reset").disabled  = !(s === "IDLE" || s === "STOPPED" || s === "FINISHED");
+}
+function updateInfoStrip() {
+  const badge = document.getElementById("info-state");
+  badge.textContent = replayState;
+  badge.className = "badge state-" + replayState;
+  document.getElementById("info-run").textContent = currentRunId || "–";
+  document.getElementById("info-window").textContent = lastWindowId ?? "–";
+  document.getElementById("info-time").textContent  = lastTimestamp ? fmtTime(lastTimestamp) : "–";
+  document.getElementById("info-wincount").textContent = lastWinCount ?? "–";
+  document.getElementById("info-total").textContent = (lastProcessed || 0).toLocaleString();
+  document.getElementById("info-totwin").textContent = lastTotalWindows || "–";
+  document.getElementById("info-speed").textContent = currentSpeed + "x";
+
+  document.getElementById("ri-run").textContent = currentRunId || "–";
+  document.getElementById("ri-mode").textContent = currentMode || "–";
+  document.getElementById("ri-curwin").textContent = lastWindowId ?? "–";
+  document.getElementById("ri-curts").textContent = lastTimestamp ? fmtTime(lastTimestamp) : "–";
+  document.getElementById("ri-events").textContent = (lastProcessed || 0).toLocaleString();
+  document.getElementById("ri-state").textContent = replayState;
+
+  const lastMsg = lastWindowId != null ? windowStore.get(lastWindowId) : null;
+  const boundaryBadge = document.getElementById("info-boundary");
+  if (boundaryBadge) {
+    const show = lastMsg && isSampleBoundaryWindow(lastMsg);
+    boundaryBadge.style.display = show ? "inline-block" : "none";
+  }
+}
+async function apiPost(path, body) {
+  try {
+    const opts = { method: "POST" };
+    if (body !== undefined) {
+      opts.headers = { "Content-Type": "application/json" };
+      opts.body = JSON.stringify(body);
+    }
+    const r = await fetch(path, opts);
+    if (!r.ok) { console.warn(`POST ${path} -> ${r.status}`); return null; }
+    return await r.json().catch(() => ({}));
+  } catch (e) { console.error(e); return null; }
+}
+
+document.getElementById("btn-start").addEventListener("click", () =>
+  apiPost("/api/replay/start", { speed: currentSpeed }));
+document.getElementById("btn-load-run").addEventListener("click", () => {
+  const runId = document.getElementById("run-select").value;
+  if (runId) loadHistoricalRun(runId);
+});
+document.getElementById("btn-pause").addEventListener("click", () =>
+  apiPost("/api/replay/pause"));
+document.getElementById("btn-resume").addEventListener("click", () =>
+  apiPost("/api/replay/resume"));
+document.getElementById("btn-stop").addEventListener("click", () =>
+  apiPost("/api/replay/stop"));
+document.getElementById("btn-reset").addEventListener("click", () =>
+  apiPost("/api/replay/reset"));
+document.getElementById("speed-select").addEventListener("change", (e) => {
+  const s = parseFloat(e.target.value);
+  currentSpeed = s;
+  apiPost("/api/replay/speed", { speed: s });
+  updateInfoStrip();
+});
+
+/* ============================================================
+   Thresholds
+============================================================ */
+async function loadThresholds() {
+  try {
+    const r = await fetch("/api/config/thresholds");
+    if (!r.ok) return;
+    const cfg = await r.json();
+    if (cfg.risk && cfg.risk.thresholds) {
+      thresholds.risk = {
+        medium:   cfg.risk.thresholds.medium   ?? thresholds.risk.medium,
+        high:     cfg.risk.thresholds.high     ?? thresholds.risk.high,
+        critical: cfg.risk.thresholds.critical ?? thresholds.risk.critical,
+      };
+    }
+    if (cfg.anomaly) {
+      if (cfg.anomaly.zscore && cfg.anomaly.zscore.z_threshold)
+        thresholds.anomaly_z = cfg.anomaly.zscore.z_threshold;
+      if (cfg.anomaly.ewma && cfg.anomaly.ewma.cusum_h)
+        thresholds.ewma_cusum_h = cfg.anomaly.ewma.cusum_h;
+    }
+  } catch (e) { console.warn("thresholds fetch failed", e); }
+}
+
+/* ============================================================
+   Sections
+============================================================ */
+function renderNetworkStructure(msg) {
+  const s = msg.sna || {};
+  document.getElementById("ns-nodes").textContent = s.num_nodes ?? "–";
+  document.getElementById("ns-edges").textContent = s.num_edges ?? "–";
+  document.getElementById("ns-density").textContent = fmt(s.network?.density, 6);
+  document.getElementById("ns-deg").textContent = fmt(s.network?.avg_degree, 3);
+  document.getElementById("ns-clust").textContent = fmt(s.network?.avg_clustering, 4);
+  document.getElementById("ns-mod").textContent = fmt(s.communities?.modularity, 4);
+  document.getElementById("ns-comms").textContent = s.communities?.num_communities ?? "–";
+}
+
+function renderDetectorTable(msg) {
+  const ae = msg.anomaly_event || {};
+  const pd = (ae.details && ae.details.per_detector) || {};
+  const phase = (ae.details && ae.details.phase) || "online";
+
+  function row(name, key, threshold) {
+    const d = pd[key] || {};
+    const ready = d.ready === true;
+    const score = (d.score === undefined || d.score === null) ? null : d.score;
+    const status = phase === "warmup" || !ready ? "WARMUP" :
+                   (d.is_anomaly ? "ANOMALY" : "normal");
+    const cls = status === "ANOMALY" ? "color:#ff5c5c;" :
+                status === "WARMUP" ? "color:#8a94a8;" : "color:#39d98a;";
+    return `<tr>
+      <td>${name}</td>
+      <td>${score === null ? "–" : Number(score).toFixed(4)}</td>
+      <td>${threshold ?? "–"}</td>
+      <td style="${cls}font-weight:600;">${status}</td>
+      <td>${ready ? "yes" : "no"}</td>
+    </tr>`;
+  }
+
+  const rows = [
+    row("Z-score", "zscore", thresholds.anomaly_z),
+    row("EWMA", "ewma", thresholds.ewma_cusum_h),
+    `<tr>
+      <td>Fused anomaly score</td>
+      <td>${fmt(ae.score, 4)}</td>
+      <td>M ≥${thresholds.anomaly_risk_boundaries.medium.toFixed(2)} / H ≥${thresholds.anomaly_risk_boundaries.high.toFixed(2)} / C ≥${thresholds.anomaly_risk_boundaries.critical.toFixed(2)}</td>
+      <td style="color:${ae.risk === 'low' ? '#39d98a' : '#f0b429'};font-weight:600;">
+        ${phase === "warmup" ? "WARMUP" : (ae.risk || "low").toUpperCase()}</td>
+      <td>${phase === "warmup" ? "no" : "yes"}</td>
+    </tr>`,
+  ];
+  document.getElementById("det-body").innerHTML = rows.join("");
+}
+
+function renderAnomalyEvidence(msg) {
+  const ae = msg.anomaly_event || {};
+  document.getElementById("ae-id").textContent = ae.anomaly_id || "–";
+  document.getElementById("ae-level").textContent = ae.level || "–";
+  document.getElementById("ae-sources").textContent = (ae.sources || []).join(", ") || "–";
+  document.getElementById("ae-nodes").textContent =
+    (ae.affected_nodes || []).length ? ae.affected_nodes.join(", ") : "(none reported)";
+  document.getElementById("ae-comms").textContent =
+    (ae.affected_communities || []).length ? ae.affected_communities.join(", ") : "(none reported)";
+
+  const body = document.getElementById("features-body");
+  const feats = ae.top_features || [];
+  if (feats.length === 0) {
+    body.innerHTML = '<tr><td colspan="4" style="color:#58627a;">no features reported</td></tr>';
+    return;
+  }
+  body.innerHTML = feats.slice(0, 15).map(f => {
+    const val = _pickFeatureValue(f);
+    const z = _pickFeatureZ(f);
+    const valueCell = val === null ? "N/A" : val.toFixed(4);
+    const zCell     = z === null   ? "N/A" : z.toFixed(3);
+    return `
+      <tr>
+        <td>${f.feature ?? "–"}</td>
+        <td>${valueCell}</td>
+        <td>${zCell}</td>
+        <td>${f.source ?? "–"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderRiskAnalysis(msg) {
+  const rk = msg.risk || {};
+  document.getElementById("ra-score").textContent = fmt(rk.risk_score, 6);
+  const lvl = rk.risk_level || "low";
+  const el = document.getElementById("ra-level");
+  el.textContent = lvl.toUpperCase();
+  el.className = "v " + riskClass(lvl);
+  document.getElementById("ra-persist").textContent = rk.persistence ?? "–";
+  document.getElementById("ra-sources").textContent = rk.n_sources ?? "–";
+
+  const factors = rk.factors || {};
+  const fBody = document.getElementById("ra-factors");
+  const keys = Object.keys(factors);
+  if (keys.length === 0) {
+    fBody.innerHTML = '<div class="metric"><span class="k">–</span><span class="v">–</span></div>';
+  } else {
+    fBody.innerHTML = keys.map(k => `
+      <div class="metric"><span class="k">${k}</span><span class="v">${Number(factors[k]).toFixed(4)}</span></div>
+    `).join("");
+  }
+  document.getElementById("ra-explanation").textContent = rk.explanation || "–";
+}
+
+function renderMitigation(msg) {
+  const mt = msg.mitigation || {};
+  document.getElementById("mt-action").textContent = mt.action || "–";
+  document.getElementById("mt-source").textContent = mt.source || "–";
+  document.getElementById("mt-baseline").textContent = fmt(mt.baseline_score, 6);
+  document.getElementById("mt-cf").textContent = fmt(mt.counterfactual_score, 6);
+  document.getElementById("mt-red").textContent = fmt(mt.reduction, 6);
+  document.getElementById("mt-redpct").textContent =
+    mt.reduction_pct == null ? "–" : fmt(mt.reduction_pct, 2) + "%";
+  document.getElementById("mt-cost").textContent = fmt(mt.intervention_cost, 4);
+  document.getElementById("mt-mscore").textContent = fmt(mt.mitigation_score, 6);
+  document.getElementById("mt-accepted").textContent = mt.accepted ? "True" : "False";
+  document.getElementById("mt-cfev").textContent = mt.cf_evaluated ? "True" : "False";
+}
+
+function pushFeedRow(msg) {
+  storeWindow(msg);
+  pushEventCount(msg.window_event_count);
+
+  const s = msg.sna || {}, ae = msg.anomaly_event || {};
+  const rk = msg.risk || {}, mt = msg.mitigation || {};
+  const warmup = ae.details && ae.details.phase === "warmup";
+  const boundary = isSampleBoundaryWindow(msg);
+
+  const tr = document.createElement("tr");
+  tr.setAttribute("data-clickable", "1");
+  if (warmup) tr.className = "row-warmup";
+  else if (boundary) tr.className = "row-boundary";
+  else if (rk.risk_level === "critical" || rk.risk_level === "high") tr.className = "row-anomaly";
+  else if (mt.accepted) tr.className = "row-accept";
+
+  tr.innerHTML = `
+    <td>${msg.window_id}</td>
+    <td>${fmtHM(msg.timestamp || ae.end_time)}</td>
+    <td>${s.num_nodes ?? "–"}</td>
+    <td>${s.num_edges ?? "–"}</td>
+    <td>${fmt(s.network?.density, 5)}</td>
+    <td>${fmt(s.network?.avg_clustering, 3)}</td>
+    <td>${fmt(s.communities?.modularity, 3)}</td>
+    <td><span class="score-badge">${fmt(ae.score, 3)}</span></td>
+    <td class="${riskClass(rk.risk_level)}">${
+      warmup ? "warmup" :
+      (boundary ? `${rk.risk_level || "–"} <span style="color:#8a94a8;font-size:10px;">[sample boundary]</span>` :
+      (rk.risk_level || "–"))
+    }</td>
+    <td>${mt.action || "–"}</td>
+    <td>${mt.reduction == null ? "–" : (mt.reduction>=0?"+":"") + fmt(mt.reduction,3)}</td>
+    <td>${mt.reduction_pct == null ? "–" : (mt.reduction_pct>=0?"+":"") + fmt(mt.reduction_pct,1) + "%"}</td>
+    <td>${mt.cf_evaluated ? "✓" : "skip"}</td>
+    <td>${mt.accepted ? "✓" : "–"}</td>
+  `;
+  tr.title = "Click for window details";
+  tr.addEventListener("click", () => openWindowDetails(msg.window_id));
+
+  feedBody.prepend(tr);
+  while (feedBody.children.length > 300) feedBody.removeChild(feedBody.lastChild);
+}
+
+function maybeAddTechAlert(msg) {
+  const rk = msg.risk || {};
+  if (rk.risk_level !== "high" && rk.risk_level !== "critical") return;
+  const ae = msg.anomaly_event || {};
+  const mt = msg.mitigation || {};
+  techAlerts.unshift({
+    window_id: msg.window_id,
+    timestamp: msg.timestamp || ae.end_time,
+    anomaly: ae.score,
+    riskScore: rk.risk_score,
+    riskLevel: rk.risk_level,
+    sources: (ae.sources || []).join(", ") || "–",
+    action: mt.action || "–",
+    decision: mt.action === "NO_ACTION" ? "no_action" : (mt.accepted ? "accepted" : "rejected"),
+    boundary: isSampleBoundaryWindow(msg),
+  });
+  if (techAlerts.length > MAX_ALERTS) techAlerts.length = MAX_ALERTS;
+  renderTechAlerts();
+}
+function renderTechAlerts() {
+  const body = document.getElementById("tech-alerts-body");
+  if (techAlerts.length === 0) {
+    body.innerHTML = '<tr><td colspan="8" style="color:#58627a;">No alerts yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = techAlerts.map(a => `
+    <tr class="${a.riskLevel === 'critical' ? 'row-anomaly' : ''}">
+      <td>${fmtHM(a.timestamp)}</td>
+      <td>${a.window_id}</td>
+      <td><span class="score-badge">${fmt(a.anomaly, 3)}</span></td>
+      <td>${fmt(a.riskScore, 3)}</td>
+      <td class="${riskClass(a.riskLevel)}">${(a.riskLevel || "").toUpperCase()}${
+        a.boundary ? ' <span style="color:#8a94a8;font-size:10px;">[boundary]</span>' : ''
+      }</td>
+      <td>${a.sources}</td>
+      <td>${a.action}</td>
+      <td>${a.decision}</td>
+    </tr>
+  `).join("");
+}
+
+/* ============================================================
+   Window detail modal
+============================================================ */
+function _mrow(k, v) {
+  return `<div class="metric"><span class="k">${k}</span>
+          <span class="v">${v === null || v === undefined ? "–" : v}</span></div>`;
+}
+function _mh(title) {
+  return `<div style="margin:14px 0 6px; font-size:11px;
+          color:var(--muted); text-transform:uppercase;
+          letter-spacing:0.08em; font-weight:600;">${title}</div>`;
+}
+
+function openWindowDetails(windowId) {
+  const msg = windowStore.get(windowId);
+  const modal = document.getElementById("win-modal");
+  const body  = document.getElementById("wm-body");
+  document.getElementById("wm-window").textContent = windowId;
+
+  if (!msg) {
+    body.innerHTML = '<div style="color:#58627a;">Window data no longer in memory.</div>';
+    modal.style.display = "flex";
+    return;
+  }
+
+  const s  = msg.sna || {};
+  const ae = msg.anomaly_event || {};
+  const rk = msg.risk || {};
+  const mt = msg.mitigation || {};
+
+  const feats = (ae.top_features || []).slice(0, 15);
+  const featRows = feats.length === 0
+    ? '<tr><td colspan="4" style="color:#58627a;">none</td></tr>'
+    : feats.map(f => {
+        const val = _pickFeatureValue(f);
+        const z   = _pickFeatureZ(f);
+        return `<tr>
+          <td>${f.feature ?? "–"}</td>
+          <td>${val === null ? "N/A" : val.toFixed(4)}</td>
+          <td>${z === null ? "N/A" : z.toFixed(3)}</td>
+          <td>${f.source ?? "–"}</td>
+        </tr>`;
+      }).join("");
+
+  const affectedNodes = (ae.affected_nodes || []).length
+    ? ae.affected_nodes.join(", ") : "(none reported)";
+  const affectedComms = (ae.affected_communities || []).length
+    ? ae.affected_communities.join(", ") : "(none reported)";
+
+  const boundary = isSampleBoundaryWindow(msg);
+
+  body.innerHTML = `
+    ${_mh("Window")}
+    ${_mrow("Window ID", msg.window_id)}
+    ${_mrow("Timestamp", msg.timestamp || ae.end_time || "–")}
+    ${_mrow("Events in window", msg.window_event_count ?? "–")}
+    ${_mrow("Mode", currentMode)}
+    ${boundary ? `<div style="margin-top:6px;padding:6px 10px;border-radius:6px;
+        background:rgba(138,148,168,0.15);color:#8a94a8;font-size:11px;
+        letter-spacing:0.05em;text-transform:uppercase;font-weight:600;">
+        Sample-boundary window</div>` : ""}
+
+    ${_mh("Network")}
+    ${_mrow("Nodes", s.num_nodes ?? "–")}
+    ${_mrow("Edges", s.num_edges ?? "–")}
+    ${_mrow("Density", s.network?.density != null ? Number(s.network.density).toFixed(6) : "–")}
+    ${_mrow("Avg degree", s.network?.avg_degree != null ? Number(s.network.avg_degree).toFixed(3) : "–")}
+    ${_mrow("Clustering", s.network?.avg_clustering != null ? Number(s.network.avg_clustering).toFixed(4) : "–")}
+    ${_mrow("Modularity", s.communities?.modularity != null ? Number(s.communities.modularity).toFixed(4) : "–")}
+    ${_mrow("Communities", s.communities?.num_communities ?? "–")}
+
+    ${_mh("Anomaly")}
+    ${_mrow("Anomaly score", ae.score != null ? Number(ae.score).toFixed(6) : "–")}
+    ${_mrow("Level", ae.level ?? "–")}
+    ${_mrow("Detector sources", (ae.sources || []).join(", ") || "–")}
+    ${_mrow("Anomaly ID", ae.anomaly_id ?? "–")}
+    ${_mrow("Affected nodes", affectedNodes)}
+    ${_mrow("Affected communities", affectedComms)}
+
+    ${_mh("Top anomaly features")}
+    <table style="margin-bottom:4px;">
+      <thead><tr><th>Feature</th><th>Actual value</th><th>Z-score</th><th>Source</th></tr></thead>
+      <tbody>${featRows}</tbody>
+    </table>
+
+    ${_mh("Risk")}
+    ${_mrow("Risk score", rk.risk_score != null ? Number(rk.risk_score).toFixed(6) : "–")}
+    ${_mrow("Risk level", rk.risk_level ?? "–")}
+    ${_mrow("Persistence", rk.persistence ?? "–")}
+    ${_mrow("Sources", rk.n_sources ?? "–")}
+    ${_mrow("Explanation", rk.explanation ?? "–")}
+
+    ${_mh("Mitigation")}
+    ${_mrow("Action", mt.action ?? "–")}
+    ${_mrow("Source", mt.source ?? "–")}
+    ${_mrow("Baseline anomaly", mt.baseline_score != null ? Number(mt.baseline_score).toFixed(6) : "–")}
+    ${_mrow("Counterfactual anomaly", mt.counterfactual_score != null ? Number(mt.counterfactual_score).toFixed(6) : "–")}
+    ${_mrow("Reduction", mt.reduction != null ? Number(mt.reduction).toFixed(6) : "–")}
+    ${_mrow("Reduction %", mt.reduction_pct != null ? Number(mt.reduction_pct).toFixed(2) + "%" : "–")}
+    ${_mrow("Intervention cost", mt.intervention_cost != null ? Number(mt.intervention_cost).toFixed(4) : "–")}
+    ${_mrow("Mitigation score", mt.mitigation_score != null ? Number(mt.mitigation_score).toFixed(6) : "–")}
+    ${_mrow("Accepted", mt.accepted ? "True" : "False")}
+    ${_mrow("CF evaluated", mt.cf_evaluated ? "True" : "False")}
+  `;
+
+  modal.style.display = "flex";
+}
+
+document.getElementById("wm-close").addEventListener("click", () => {
+  document.getElementById("win-modal").style.display = "none";
+});
+document.getElementById("win-modal").addEventListener("click", (e) => {
+  if (e.target.id === "win-modal") {
+    e.target.style.display = "none";
+  }
+});
+
+/* ============================================================
+   Charts
+============================================================ */
+function drawLineChart(canvasEl, series, options) {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvasEl.clientWidth;
+  const cssH = canvasEl.clientHeight;
+  canvasEl.width = cssW * dpr; canvasEl.height = cssH * dpr;
+  const ctx = canvasEl.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const padL = 40, padR = 12, padT = 12, padB = 24;
+  const innerW = cssW - padL - padR;
+  const innerH = cssH - padT - padB;
+
+  ctx.strokeStyle = "#232c40"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (innerH * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + innerW, y); ctx.stroke();
+  }
+  ctx.fillStyle = "#58627a"; ctx.font = "10px monospace"; ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const val = 1 - i / 4;
+    const y = padT + (innerH * i) / 4 + 3;
+    ctx.fillText(val.toFixed(2), padL - 6, y);
+  }
+
+  if (!series || series.length === 0) {
+    ctx.fillStyle = "#58627a"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("No data yet", padL + innerW / 2, padT + innerH / 2);
+    return;
+  }
+
+  if (options.thresholds) {
+    for (const t of options.thresholds) {
+      const y = padT + innerH * (1 - Math.max(0, Math.min(1, t.value)));
+      ctx.strokeStyle = t.color; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + innerW, y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  const maxVal = options.maxValue || Math.max(
+    ...series.map(d => d.value),
+    ...(options.thresholds ? options.thresholds.map(t => t.value) : [0]),
+    0.1
+  );
+  const scale = (v) => padT + innerH * (1 - Math.max(0, Math.min(1, v / maxVal)));
+
+  const n = series.length;
+  const stepX = n > 1 ? innerW / (n - 1) : 0;
+
+  ctx.strokeStyle = options.color || "#6d8cff"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  series.forEach((d, i) => {
+    const x = padL + i * stepX;
+    const y = scale(d.value);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  if (options.dots) {
+    series.forEach((d, i) => {
+      if (!d.dot) return;
+      const x = padL + i * stepX;
+      const y = scale(d.value);
+      ctx.fillStyle = d.dot;
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+}
+
+function renderNetworkTrendChart() {
+  const metric = trendMetric.value;
+  drawLineChart(
+    document.getElementById("network-chart"),
+    networkHistory.map(h => ({ value: Number(h[metric] || 0) })),
+    { color: "#39d98a" }
+  );
+}
+trendMetric.addEventListener("change", renderNetworkTrendChart);
+
+/* ============================================================
+   Clear
+============================================================ */
+function clearAll() {
+  anomalyHistory.length = 0;
+  riskHistory.length = 0;
+  networkHistory.length = 0;
+  techAlerts.length = 0;
+  recentEventCounts.length = 0;
+  windowStore.clear();
+  feedBody.innerHTML = "";
+  lastWindowId = null; lastTimestamp = null;
+  lastProcessed = 0; lastWinCount = null; lastTotalWindows = 0;
+
+  ["ns-nodes","ns-edges","ns-density","ns-deg","ns-clust","ns-mod","ns-comms",
+   "ae-id","ae-level","ae-sources","ae-nodes","ae-comms",
+   "ra-score","ra-level","ra-persist","ra-sources",
+   "mt-action","mt-source","mt-baseline","mt-cf","mt-red","mt-redpct",
+   "mt-cost","mt-mscore","mt-accepted","mt-cfev"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "–";
+  });
+  document.getElementById("det-body").innerHTML =
+    '<tr><td colspan="5" style="color:#58627a;">waiting for data</td></tr>';
+  document.getElementById("features-body").innerHTML =
+    '<tr><td colspan="4" style="color:#58627a;">–</td></tr>';
+  document.getElementById("ra-explanation").textContent = "–";
+  const bb = document.getElementById("info-boundary");
+  if (bb) bb.style.display = "none";
+  renderTechAlerts();
+  drawLineChart(document.getElementById("anomaly-chart"), [], { color: "#6d8cff" });
+  drawLineChart(document.getElementById("network-chart"), [], { color: "#39d98a" });
+  updateInfoStrip();
+}
+
+/* ============================================================
+   Historical persisted-run view
+============================================================ */
+async function loadHistoricalRun(runId) {
+  try {
+    const r = await fetch(`/api/run/${encodeURIComponent(runId)}/timeline?limit=500`);
+    if (!r.ok) throw new Error(`GET historical run -> ${r.status}`);
+    const data = await r.json();
+    if (!data.windows || data.windows.length === 0) {
+      throw new Error("selected run contains no persisted window data");
+    }
+
+    clearAll();
+    historicalLoaded = true;
+    currentRunId = data.run.run_id;
+    replayState = data.run.finished_at ? "FINISHED" : "IDLE";
+    currentMode = "historical";
+    currentSampleEvents = null;
+    lastProcessed = 0;
+    lastTotalWindows = Number(data.run.n_windows || data.windows.length);
+    setModeBadge("historical");
+    document.getElementById("ri-dataset").textContent = data.dataset || data.run.dataset || "–";
+    document.getElementById("ri-winsize").textContent =
+      data.window_minutes ? `${data.window_minutes} min` : "–";
+    document.getElementById("ri-state").textContent = "HISTORICAL";
+    setStatus(true, `historical run ${data.run.run_id}`);
+
+    for (const msg of data.windows) {
+      lastWindowId = msg.window_id;
+      lastTimestamp = msg.timestamp || (msg.anomaly_event && msg.anomaly_event.end_time);
+      lastWinCount = msg.window_event_count ?? null;
+      renderNetworkStructure(msg);
+      renderDetectorTable(msg);
+      renderAnomalyEvidence(msg);
+      renderRiskAnalysis(msg);
+      renderMitigation(msg);
+      pushFeedRow(msg);
+      maybeAddTechAlert(msg);
+
+      const ae = msg.anomaly_event || {};
+      const rk = msg.risk || {};
+      const sna = msg.sna || {};
+      anomalyHistory.push({
+        window_id: msg.window_id,
+        timestamp: msg.timestamp || ae.end_time,
+        score: Number(ae.score ?? 0),
+        risk: rk.risk_level || "low",
+      });
+      riskHistory.push({ window_id: msg.window_id, score: Number(rk.risk_score ?? 0) });
+      networkHistory.push({
+        window_id: msg.window_id,
+        nodes: sna.num_nodes ?? 0,
+        edges: sna.num_edges ?? 0,
+        density: sna.network?.density ?? 0,
+        avg_degree: sna.network?.avg_degree ?? 0,
+        clustering: sna.network?.avg_clustering ?? 0,
+        modularity: sna.communities?.modularity ?? 0,
+        communities: sna.communities?.num_communities ?? 0,
+      });
+      while (anomalyHistory.length > MAX_TREND) anomalyHistory.shift();
+      while (riskHistory.length > MAX_TREND) riskHistory.shift();
+      while (networkHistory.length > MAX_TREND) networkHistory.shift();
+    }
+
+    const last = data.windows[data.windows.length - 1];
+    renderNetworkStructure(last);
+    renderDetectorTable(last);
+    renderAnomalyEvidence(last);
+    renderRiskAnalysis(last);
+    renderMitigation(last);
+    drawLineChart(document.getElementById("anomaly-chart"),
+      anomalyHistory.map(h => ({ value: h.score,
+        dot: h.risk === "high" ? "#ff9d3a" : h.risk === "critical" ? "#ff5c5c" : null })),
+      { color: "#6d8cff", dots: true,
+        thresholds: [
+          { value: thresholds.anomaly_risk_boundaries.medium, color: "#f0b429" },
+          { value: thresholds.anomaly_risk_boundaries.high, color: "#ff9d3a" },
+          { value: thresholds.anomaly_risk_boundaries.critical, color: "#ff5c5c" },
+        ] });
+    renderNetworkTrendChart();
+    updateInfoStrip();
+    if (data.graph_available === false) {
+      drawGraph(null, []);
+    }
+  } catch (e) {
+    console.error("historical run load failed", e);
+    setStatus(false, `historical load failed: ${e.message}`);
+  }
+}
+
+async function loadHistoricalRuns() {
+  try {
+    const r = await fetch("/api/runs");
+    if (!r.ok) throw new Error(`GET /api/runs -> ${r.status}`);
+    const runs = await r.json();
+    const select = document.getElementById("run-select");
+    select.innerHTML = "";
+    const completed = runs.filter(x => x.finished_at && Number(x.n_windows || 0) > 0);
+    const candidates = completed.length ? completed : runs;
+    for (const run of candidates) {
+      const opt = document.createElement("option");
+      opt.value = run.run_id;
+      const suffix = run.finished_at ? ` · ${run.n_windows || 0} windows` : " · unfinished";
+      opt.textContent = `${run.run_id} · ${run.dataset || "dataset"}${suffix}`;
+      select.appendChild(opt);
+    }
+    if (candidates.length) await loadHistoricalRun(candidates[0].run_id);
+  } catch (e) {
+    console.warn("historical run list failed", e);
+  }
+}
+
+/* ============================================================
+   WebSocket
+============================================================ */
+function connect() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+
+  ws.onopen = () => setStatus(true, historicalLoaded ? `historical run ${currentRunId}` : "live");
+  ws.onclose = () => {
+    setStatus(false, "reconnecting…");
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, 2000);
+  };
+  ws.onerror = () => setStatus(false, "error");
+
+  ws.onmessage = (e) => {
+    let msg; try { msg = JSON.parse(e.data); } catch { return; }
+
+    if (msg.type === "run_started") {
+      clearAll();
+      historicalLoaded = false;
+      currentRunId = msg.run_id;
+      setModeBadge(msg.mode, msg.sample_events);
+      document.getElementById("ri-dataset").textContent = msg.dataset || "–";
+      document.getElementById("ri-winsize").textContent =
+        msg.window_minutes ? msg.window_minutes + " min" : "–";
+      setStatus(true, `run ${msg.run_id}`);
+      return;
+    }
+    if (msg.type === "run_finished") {
+      setStatus(true, `run ${msg.state || "finished"}`);
+      return;
+    }
+    if (msg.type === "error") {
+      setStatus(false, `error: ${msg.message}`);
+      return;
+    }
+    if (msg.type === "replay_status") {
+      replayState = msg.state || replayState;
+      if (msg.speed !== undefined) currentSpeed = msg.speed;
+      if (msg.processed_events !== undefined) lastProcessed = msg.processed_events;
+      if (msg.run_id) currentRunId = msg.run_id;
+      if (replayState === "IDLE" && !historicalLoaded) clearAll();
+      updateControlStates();
+      updateInfoStrip();
+      return;
+    }
+    if (msg.type === "window_result") {
+      if (currentRunId && msg.run_id && msg.run_id !== currentRunId) return;
+      if (!currentRunId && msg.run_id) currentRunId = msg.run_id;
+
+      lastWindowId = msg.window_id;
+      lastTimestamp = msg.timestamp || (msg.anomaly_event && msg.anomaly_event.end_time);
+      lastWinCount = msg.window_event_count ?? null;
+      if (msg.processed_events !== undefined) lastProcessed = msg.processed_events;
+      lastTotalWindows = Math.max(lastTotalWindows, msg.window_id + 1);
+
+      renderNetworkStructure(msg);
+      renderDetectorTable(msg);
+      renderAnomalyEvidence(msg);
+      renderRiskAnalysis(msg);
+      renderMitigation(msg);
+      pushFeedRow(msg);
+      maybeAddTechAlert(msg);
+
+      const ae = msg.anomaly_event || {};
+      const rk = msg.risk || {};
+      const sna = msg.sna || {};
+      anomalyHistory.push({
+        window_id: msg.window_id, timestamp: msg.timestamp || ae.end_time,
+        score: Number(ae.score ?? 0), risk: rk.risk_level || "low",
+      });
+      riskHistory.push({ window_id: msg.window_id, score: Number(rk.risk_score ?? 0) });
+      networkHistory.push({
+        window_id: msg.window_id,
+        nodes: sna.num_nodes ?? 0,
+        edges: sna.num_edges ?? 0,
+        density: sna.network?.density ?? 0,
+        avg_degree: sna.network?.avg_degree ?? 0,
+        clustering: sna.network?.avg_clustering ?? 0,
+        modularity: sna.communities?.modularity ?? 0,
+        communities: sna.communities?.num_communities ?? 0,
+      });
+      while (anomalyHistory.length > MAX_TREND) anomalyHistory.shift();
+      while (riskHistory.length > MAX_TREND) riskHistory.shift();
+      while (networkHistory.length > MAX_TREND) networkHistory.shift();
+
+      drawLineChart(
+        document.getElementById("anomaly-chart"),
+        anomalyHistory.map(h => ({
+          value: h.score,
+          dot: h.risk === "high" ? "#ff9d3a" : h.risk === "critical" ? "#ff5c5c" : null,
+        })),
+        { color: "#6d8cff", dots: true,
+          thresholds: [
+          { value: thresholds.anomaly_risk_boundaries.medium, color: "#f0b429" },
+          { value: thresholds.anomaly_risk_boundaries.high, color: "#ff9d3a" },
+          { value: thresholds.anomaly_risk_boundaries.critical, color: "#ff5c5c" },
+        ] }
+      );
+      renderNetworkTrendChart();
+      updateInfoStrip();
+    }
+  };
+}
+
+/* ============================================================
+   Init
+============================================================ */
+window.addEventListener("resize", () => {
+  renderNetworkTrendChart();
+});
+
+updateControlStates();
+updateInfoStrip();
+renderTechAlerts();
+loadThresholds();
+loadHistoricalRuns();
+connect();
+</script>
+</body>
+</html>

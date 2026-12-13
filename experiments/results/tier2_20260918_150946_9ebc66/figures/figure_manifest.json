@@ -1,0 +1,95 @@
+{
+  "experiment_id": "tier2_20260918_150946_9ebc66",
+  "generated_from": "experiments/results/tier2_20260918_150946_9ebc66/tier2",
+  "figures": [
+    {
+      "filename": "01_detector_f1_threshold.png",
+      "title": "Detector F1 across anomaly-score thresholds",
+      "source_csv": "tier2/detector_comparison.csv",
+      "filters": "none",
+      "aggregation": "mean_f1 per detector \u00d7 threshold (across 150 runs)",
+      "x_axis": "Threshold (0.4, 0.6, 0.8)",
+      "y_axis": "Mean F1",
+      "purpose": "Show F1 across thresholds \u2014 no winner annotated",
+      "research_question": "RQ1, RQ4"
+    },
+    {
+      "filename": "02_detector_anomaly_heatmap.png",
+      "title": "Detector F1 by anomaly type at threshold 0.60",
+      "source_csv": "tier2/detector_by_anomaly_type.csv",
+      "filters": "threshold == 0.6",
+      "aggregation": "mean_f1 per detector \u00d7 anomaly type",
+      "x_axis": "Anomaly type",
+      "y_axis": "Detector",
+      "purpose": "Show detector \u00d7 anomaly-type performance matrix",
+      "research_question": "RQ1"
+    },
+    {
+      "filename": "03_track_A_vs_B_delta_f1.png",
+      "title": "Change in F1 from volume-changing to volume-preserving anomalies",
+      "source_csv": "tier2/track_comparison.csv",
+      "filters": "threshold == 0.6",
+      "aggregation": "delta_F1 = F1_Track_A \u2212 F1_Track_B",
+      "x_axis": "Anomaly type",
+      "y_axis": "\u0394F1 (Track A \u2212 Track B)",
+      "purpose": "Show effect of VP on detection",
+      "research_question": "RQ2"
+    },
+    {
+      "filename": "04_threshold_tradeoff.png",
+      "title": "Detection recall and false alarms across thresholds",
+      "source_csv": "tier2/detector_comparison.csv",
+      "filters": "none",
+      "aggregation": "recall and total_false_alarms per detector \u00d7 threshold",
+      "x_axis": "Threshold (0.4, 0.6, 0.8)",
+      "y_axis": "Panel A: Recall | Panel B: FA count (log)",
+      "purpose": "Show recall\u2013FA trade-off",
+      "research_question": "RQ4"
+    },
+    {
+      "filename": "05_severity_response.png",
+      "title": "Detector peak score across anomaly severity levels (Track A)",
+      "source_csv": "tier2/per_injection_results.csv",
+      "filters": "track == 'A', threshold == 0.6",
+      "aggregation": "mean(peak_score) per detector \u00d7 severity \u00d7 anomaly type",
+      "x_axis": "Severity (low, medium, high)",
+      "y_axis": "Mean peak score",
+      "purpose": "Show severity scaling and saturation",
+      "research_question": "RQ1"
+    },
+    {
+      "filename": "06_fusion_retention.png",
+      "title": "Fusion peak versus strongest component peak",
+      "source_csv": "tier2/fusion_retention.csv",
+      "filters": "none",
+      "aggregation": "raw per injection (150 points)",
+      "x_axis": "component_peak",
+      "y_axis": "fusion_peak",
+      "purpose": "Show fusion retention relative to strongest component",
+      "research_question": "RQ3"
+    },
+    {
+      "filename": "07_structural_signatures.png",
+      "title": "Structural changes produced by injected anomalies",
+      "source_csv": "tier2/structural_effect.csv",
+      "filters": "none",
+      "aggregation": "distribution of delta values per anomaly type \u00d7 track",
+      "x_axis": "Anomaly type \u00d7 Track",
+      "y_axis": "Panel A: \u0394avg_degree | Panel B: \u0394modularity",
+      "purpose": "Compare structural signatures across anomalies and tracks",
+      "research_question": "RQ1, RQ2"
+    },
+    {
+      "filename": "08_pre_event_vs_causal.png",
+      "title": "Pre-event and at/after-event detections across thresholds",
+      "source_csv": "tier2/detector_comparison.csv",
+      "filters": "none",
+      "aggregation": "detections split into pre_event_alerts and (detections \u2212 pre_event_alerts)",
+      "x_axis": "Detector \u00d7 threshold",
+      "y_axis": "Number of detections (stacked)",
+      "purpose": "Diagnostic for temporal attribution of detections",
+      "research_question": "RQ3 (additional diagnostic)",
+      "caption": "Primary TP evaluation uses the frozen \u00b12 tolerance rule; pre-event detections are shown separately as an additional diagnostic."
+    }
+  ]
+}

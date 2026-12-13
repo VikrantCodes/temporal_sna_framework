@@ -1,0 +1,9 @@
+run_id,seed,track,anomaly_type,severity,injection_id,position,delta_density,delta_avg_degree,delta_clustering,delta_modularity,delta_community_count,delta_giant_component_ratio
+A_EDGE_s42,42,A,EDGE_BURST,medium,inj_369ac44b,target,-0.01692308,0.076923,0.0,-0.632651,5,-0.027473
+A_EDGE_s100,100,A,EDGE_BURST,medium,inj_07414f88,target,-0.01692308,0.076923,0.0,-0.635452,5,-0.027473
+B_EDGE_s42,42,B,EDGE_BURST,medium,inj_53fe1c47,target,-2.725e-05,-0.083881,-0.019036,-0.006967,11,-0.116071
+B_EDGE_s100,100,B,EDGE_BURST,medium,inj_34a5f53d,target,6.12e-06,-0.058474,-0.013662,-0.010624,2,-0.044068
+A_COORD_s42,42,A,COORDINATED_GROUP,medium,inj_f900683d,target,0.02277237,1.655844,0.171717,-0.590012,0,0.069264
+A_COORD_s100,100,A,COORDINATED_GROUP,medium,inj_7ac5057c,target,0.01937442,1.516807,0.176471,-0.518166,1,0.033613
+B_COORD_s42,42,B,COORDINATED_GROUP,medium,inj_eec34146,target,0.00012227,0.103283,0.004901,-0.018843,-16,0.266405
+B_COORD_s100,100,B,COORDINATED_GROUP,medium,inj_cc66337c,target,0.00014407,0.106767,-0.00408,-0.014512,-20,0.053015

@@ -1,0 +1,31 @@
+{
+  "raw_csv": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3\\mitigation_results_corrected.csv",
+  "summary_csv": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3\\mitigation_summary.csv",
+  "checks": {
+    "n_no_action_rows": 150,
+    "n_no_action_sat_equal": 150,
+    "n_no_action_sat_mismatch": 0,
+    "n_no_action_score_equal": 150,
+    "n_no_action_reduction_zero": 150,
+    "n_no_action_reduction_ratio_zero": 150,
+    "n_no_action_cost_zero": 150,
+    "n_no_action_mitigation_zero": 150,
+    "n_no_action_accepted_true": 150,
+    "n_no_action_cf_evaluated_false": 150
+  },
+  "no_action_saturation_mismatch_rows": 0,
+  "recalc_no_action_sat_rate_mismatch_groups": 0,
+  "comparison_to_existing_summary": {
+    "n_no_action_groups_old": 10,
+    "n_no_action_groups_new": 10,
+    "max_abs_baseline_sat_rate_diff": 3.333333333332966e-05,
+    "max_abs_counterfactual_sat_rate_diff": 1.0
+  },
+  "outputs": {
+    "recalculated_summary": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3\\mitigation_summary_recalculated.csv",
+    "risk_action_excluding_no_action": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3\\risk_level_action_summary_excluding_no_action.csv",
+    "action_summary_excluding_no_action": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3\\action_summary_excluding_no_action.csv",
+    "summary_comparison": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3\\no_action_saturation_summary_comparison.csv",
+    "bad_rows": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3\\no_action_saturation_mismatches.csv"
+  }
+}

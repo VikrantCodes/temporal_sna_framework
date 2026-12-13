@@ -1,0 +1,11 @@
+detector,anomaly_type,n_injections,detected,recall_by_type,mean_delay_by_type
+volume,NODE_ACTIVITY_BURST,2,2,1.0,0.0
+volume,EDGE_BURST,2,0,0.0,0.0
+sna,NODE_ACTIVITY_BURST,2,1,0.5,0.0
+sna,EDGE_BURST,2,1,0.5,0.0
+zscore,NODE_ACTIVITY_BURST,2,2,1.0,0.0
+zscore,EDGE_BURST,2,2,1.0,0.0
+ewma,NODE_ACTIVITY_BURST,2,0,0.0,0.0
+ewma,EDGE_BURST,2,0,0.0,0.0
+fusion,NODE_ACTIVITY_BURST,2,2,1.0,0.0
+fusion,EDGE_BURST,2,2,1.0,0.0

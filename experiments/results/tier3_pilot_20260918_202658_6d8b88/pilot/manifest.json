@@ -1,0 +1,18 @@
+{
+  "experiment_id": "tier3_pilot_20260918_202658_6d8b88",
+  "written_at": "2026-09-18T20:27:26.004089+00:00",
+  "kind": "tier3_pilot",
+  "dataset": "higgs",
+  "mode": "sample",
+  "lambda": 0.5,
+  "accept_threshold": 0.05,
+  "actions": [
+    "NO_ACTION",
+    "EDGE_DOWNWEIGHTING",
+    "EDGE_PRUNING",
+    "NODE_ACTIVITY_THROTTLING",
+    "SUBGRAPH_ISOLATION_SIMULATION"
+  ],
+  "n_evaluations": 50,
+  "runtime_seconds": 27.518
+}

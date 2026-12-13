@@ -1,0 +1,110 @@
+# Additive model-comparison overlay. Keep app/config/settings.yaml and all
+# frozen baseline configurations untouched. Use together with the controller
+# sensitivity overlay via repeatable --overlay flags.
+models:
+  # Align the existing DL/GNN reference models to the same compact budget as
+  # the new sequence/graph variants. The architecture-specific inductive biases
+  # differ, so report parameter counts/runtime as well as predictive metrics.
+  dl.lstm_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+
+  gnn.temporal_gnn:
+    enabled: true
+    family: gnn
+    seq_len: 6
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 4
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+
+  ml.local_outlier_factor:
+    enabled: true
+    family: ml
+    n_neighbors: 20
+    contamination: auto
+
+  dl.gru_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+
+  dl.tcn_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+
+  dl.transformer_autoencoder:
+    enabled: true
+    family: dl
+    seq_len: 8
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+    learning_rate: 0.001
+    random_state: 42
+    device: auto
+
+  gnn.sparse_attention_temporal:
+    enabled: true
+    family: gnn
+    seq_len: 6
+    hidden_dim: 32
+    latent_dim: 16
+    epochs: 4
+    batch_size: 32
+    learning_rate: 0.001
+    random_state: 42
+    max_nodes: 64
+    max_edges: 1200
+    device: auto
+
+model_comparison:
+  enabled: true
+  score_direction: higher_is_more_anomalous
+  fit_policy: chronological_train_only
+  threshold_policy_for_controller: clean_training_quantile
+  report_metrics:
+    - roc_auc
+    - pr_auc
+    - precision
+    - recall
+    - f1
+    - false_positive_rate
+    - average_precision
+    - detection_delay
+    - runtime_seconds
+  note: >-
+    Standalone thresholds selected on validation labels are for the separate
+    per-model comparison and must not feed controller decision agreement.
+
+# New development runs vary event-injection target locations by outer seed while
+# preserving family balance, chronological partitions, and injection guard gaps.
+benchmark:
+  protocol:
+    randomize_target_windows: true

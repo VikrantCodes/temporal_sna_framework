@@ -1,0 +1,76 @@
+# Same ten-family development protocol as research_v6_structural_family_dev_overlay.yaml,
+# but preserves event volume per target window. Use in a SEPARATE output root and compare
+# matched seeds/scenarios; do not mix conditions inside a single run.
+benchmark:
+  enabled: true
+  injector_backend: realistic_temporal_v3
+  volume_preservation_tolerance: 0.05
+  seed: 1701
+  protocol:
+    name: balanced_recovery_isolated_family_v3
+    families_per_partition: 3
+    randomize_target_windows: true
+    anomaly_families:
+      - NODE_ACTIVITY_BURST
+      - EDGE_BURST
+      - COORDINATED_GROUP
+      - TEMPORAL_DRIFT
+      - STAR_PATTERN
+      - BRIDGE_NODE
+      - CASCADE_SHAPE
+      - SOCKPUPPET_CLUSTER
+      - COMMUNITY_PERTURBATION
+      - NETWORK_STRUCTURAL_CHANGE
+  injection_templates:
+    - {anomaly_type: NODE_ACTIVITY_BURST, severity: low, duration_windows: 1, preserve_volume: true}
+    - {anomaly_type: EDGE_BURST, severity: low, duration_windows: 1, preserve_volume: true}
+    - {anomaly_type: COORDINATED_GROUP, severity: low, duration_windows: 1, preserve_volume: true}
+    - {anomaly_type: TEMPORAL_DRIFT, severity: low, duration_windows: 1, ramp_windows: 3, persist_windows: 1, preserve_volume: true}
+    - {anomaly_type: STAR_PATTERN, severity: low, duration_windows: 1, preserve_volume: true}
+    - {anomaly_type: BRIDGE_NODE, severity: low, duration_windows: 1, preserve_volume: true}
+    - {anomaly_type: CASCADE_SHAPE, severity: low, duration_windows: 1, preserve_volume: true}
+    - {anomaly_type: SOCKPUPPET_CLUSTER, severity: low, duration_windows: 1, preserve_volume: true}
+    - {anomaly_type: COMMUNITY_PERTURBATION, severity: low, duration_windows: 1, mode: densify, preserve_volume: true}
+    - {anomaly_type: NETWORK_STRUCTURAL_CHANGE, severity: low, duration_windows: 1, mode: hub, preserve_volume: true}
+  train_fraction: 0.60
+  validation_fraction: 0.20
+  tolerance: 2
+  threshold_quantile: 0.95
+  calibration:
+    max_false_alarm_rate: 0.20
+sna_extended:
+  enabled: true
+  include_in_model_features: true
+  max_bridge_nodes: 5000
+streaming_metrics:
+  enabled: true
+  capture_events: true
+ai_twin:
+  enabled: true
+  lookback: 4
+  max_targets: 24
+  bootstrap_samples: 2000
+  bootstrap_seed: 42
+  confirmatory_unseen_holdout: false
+mitigation_comparison:
+  enabled: true
+  require_agentic: false
+  sample_size: 12
+mitigation_research:
+  enabled: true
+  max_samples: 12
+risk_learning:
+  enabled: true
+  labels_path: null
+  independent_labels: false
+representation_parity:
+  enabled: true
+  reference_feature_csv: null
+generalization:
+  enabled: true
+  dataset_paths: []
+agentic:
+  enabled: false
+
+run:
+  artifact_root: research_runs/v6_ten_family_volume_preserved

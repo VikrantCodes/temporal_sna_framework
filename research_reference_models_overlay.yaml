@@ -1,0 +1,17 @@
+# Opt-in only: export TEMPORAL_SNA_ENABLE_EXPERIMENTAL_MODELS=1 before running.
+models:
+  ml.midas_edge_stream_reference:
+    enabled: false
+    family: ml
+    feature_view: edge_stream_ids
+    smoothing: 1.0
+  gnn.tgat_temporal_reference:
+    enabled: false
+    family: gnn
+    feature_view: core
+    window: 8
+    temperature: 1.0
+  gnn.dominant_feature_reconstruction_reference:
+    enabled: false
+    family: gnn
+    feature_view: core

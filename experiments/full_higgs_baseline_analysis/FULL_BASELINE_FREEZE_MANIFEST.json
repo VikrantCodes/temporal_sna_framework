@@ -1,0 +1,216 @@
+{
+  "freeze_status": "FROZEN",
+  "freeze_timestamp_utc": "2026-10-01T15:01:40.646299+00:00",
+  "freeze_label": "TRADITIONAL_BASELINE_v1",
+  "run_id": "4da9cd5a52b4",
+  "run_summary_source": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\full_higgs_baseline\\20261001_075733\\run_summary.json",
+  "dataset": {
+    "path": "data\\raw\\higgs-activity_time.txt",
+    "source_line_count": 563069,
+    "valid_events": 555481,
+    "skipped_lines": 7588,
+    "skipped_percent": 1.3476
+  },
+  "run_scope": {
+    "window_count": 672,
+    "warmup_windows": 22,
+    "online_windows": 650,
+    "first_timestamp": "2012-07-01T00:00:00+00:00",
+    "last_timestamp": "2012-07-08T00:00:00+00:00",
+    "runtime_seconds": 3359.3413090000104,
+    "peak_rss_mb": null,
+    "peak_rss_note": "not captured \u2014 psutil not installed during run"
+  },
+  "configuration": {
+    "window_minutes": 15,
+    "rolling_window": 20,
+    "top_k_nodes": 10,
+    "min_history_windows": 22,
+    "active_detectors": [
+      "zscore",
+      "ewma"
+    ],
+    "isolation_forest_enabled": false,
+    "zscore": {
+      "enabled": true,
+      "z_threshold": 3.0,
+      "top_k": 5,
+      "score_cap": 6.0
+    },
+    "ewma": {
+      "enabled": true,
+      "alpha": 0.3,
+      "beta": 0.3,
+      "cusum_k": 0.5,
+      "cusum_h": 5.0,
+      "score_cap": 5.0
+    },
+    "fusion_weights": {
+      "zscore": 0.5,
+      "ewma": 0.5,
+      "isolation_forest": 0.0
+    },
+    "risk": {
+      "persistence_window": 5,
+      "weights": {
+        "magnitude": 0.45,
+        "persistence": 0.2,
+        "sources": 0.15,
+        "peak_z": 0.2
+      },
+      "thresholds": {
+        "medium": 0.35,
+        "high": 0.6,
+        "critical": 0.8
+      }
+    },
+    "mitigation": {
+      "max_attempts": 3,
+      "lambda_cost": 0.5,
+      "accept_threshold": 0.05,
+      "cf_enabled_for_risks": [
+        "medium",
+        "high",
+        "critical"
+      ]
+    }
+  },
+  "deterministic_fix": {
+    "temporal_features_sorted_sets": true,
+    "mitigation_sorted_targets": true,
+    "verified_by_post_fix_50k_regression": true,
+    "fix_files": [
+      "app/features/temporal_features.py",
+      "app/mitigation/actions.py"
+    ]
+  },
+  "artifacts": {
+    "source_run_dir": "experiments\\full_higgs_baseline\\20261001_075733",
+    "analysis_dir": "experiments\\full_higgs_baseline_analysis",
+    "post_fix_50k_dir": "experiments\\post_fix_50k",
+    "database_path": "data\\db\\sna_framework.db"
+  },
+  "reproducibility": {
+    "post_fix_50k_regression": {
+      "windows_identical": 279,
+      "total_windows": 279,
+      "differing": 0,
+      "status": "PASSED",
+      "evidence_dir": "experiments\\post_fix_50k"
+    }
+  },
+  "database_state": {
+    "run_id": "4da9cd5a52b4",
+    "row_counts": {
+      "window_metrics": 672,
+      "feature_vectors": 672,
+      "anomaly_events": 672,
+      "risk_assessments": 672,
+      "action_decisions": 672,
+      "mitigation_results": 672
+    },
+    "all_tables_aligned": true,
+    "expected_per_table": 672,
+    "window_id_range": [
+      0,
+      671
+    ],
+    "window_ids_contiguous": true,
+    "run_row": {
+      "run_id": "4da9cd5a52b4",
+      "started_at": "2026-10-01T07:57:33.869063+00:00",
+      "finished_at": "2026-10-01T08:53:33.148080+00:00",
+      "n_windows": 672,
+      "n_anomalies": 275,
+      "n_accepted": 187
+    }
+  },
+  "frozen_artifact_protection": {
+    "tier1_dir_present": false,
+    "tier2_dir_present": true,
+    "tier3_dir_present": true,
+    "tier3_frozen_run_dir_present": true,
+    "tier3_freeze_manifest_present": true,
+    "tier3_analysis_dir_present": true,
+    "tier3_figures_dir_present": true,
+    "tier3_tables_dir_present": true,
+    "tier3_findings_present": true,
+    "note": "Presence verified only. Hashes of Tier 3 frozen artifacts are recorded in TIER3_FREEZE_MANIFEST.json in the frozen run directory; this script does not re-hash them."
+  },
+  "hashes_sha256": {
+    "app\\agent\\__init__.py": "30d928f532d80d8e064b555697261dbd46fda3898ba77821931a4df941bb55d6",
+    "app\\agent\\action_catalog.py": "0a15805f4f4773a911f7304352f6590ae2a47763ef728a942029236b4ebd1794",
+    "app\\agent\\action_schema.py": "4bbd41003b2b4196629abf82b597859d279c26ad75d00a16fee5437aee187d0a",
+    "app\\agent\\fallback_policy.py": "e9f0f19b5c795d7607398213728736c98a7095a42d5a3142bf653bc39f21a380",
+    "app\\agent\\lm_studio_client.py": "09baa978c0f7b522c940b4af0fcf10ff8050859e46d0cc8747a3d50de2a55221",
+    "app\\agent\\monitoring_agent.py": "f6e08b08b0d4146266f0d9590b22ceaeb6e84f9a4113c0cc0401f68f94bb01eb",
+    "app\\agent\\prompts.py": "f6f767b420322be6726e10317517d2726aa1732dae859802916561f4e1e51eea",
+    "app\\anomaly\\__init__.py": "61c652b963cd2dfe6fb1cfedbd6759883cf08e5ad78e258ff76f5800e26814ef",
+    "app\\anomaly\\base.py": "bbef1a16998b3b65c4c7b9c906afe4ca12ac7101916f7835aa26a846cf181932",
+    "app\\anomaly\\engine.py": "598d566e9e2d2287f886f3d3d4b91887d882ddfe3b5046ae94eae03c3fa11ede",
+    "app\\anomaly\\event.py": "33330b7517431b25dfda499847f58c1dd0aebc80e940cf80bbf0c23fc7942923",
+    "app\\anomaly\\ewma_detector.py": "d3b4e3654bd762b84db71c0d608674e370f9a4d599dfee0c50765d78291fe416",
+    "app\\anomaly\\fusion.py": "499eee4ecbe299b3b1b0ebadd33493ef964bf39498cf3873d9e4f9321a417083",
+    "app\\anomaly\\isolation_forest_detector.py": "6cb70cc538ae222f461e58b9149532ede765cc9abf7d4702cfaa4dbd56efb719",
+    "app\\anomaly\\zscore_detector.py": "029010469ef5b0c98ecd61847b19e23d5453854036412eff9dfbde325f27d272",
+    "app\\config\\settings.yaml": "8fd3dd0664330808355ac1e43803f8c46d02c829e9fd9c44a1d7cc918ddfa34d",
+    "app\\core\\__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app\\core\\schema.py": "abb906925d2fa7eed1c46bbeb9c5fd87b684cb3207b344a2f7a2f0dd3f1064eb",
+    "app\\features\\__init__.py": "1503084af5c820e54276572a86d76ebc854615d49b8a685c3e99f5d080fae9bc",
+    "app\\features\\feature_store.py": "1ebb99f7899070eb82d5ae0c669f1d266ce8370555f17a69554c7eefc290c1f3",
+    "app\\features\\feature_vector.py": "a3f3e895080b95626ed5d4db8fdd467e3239325200168149b63bda144613f560",
+    "app\\features\\rolling_stats.py": "25f8e4708e36db46e6d1728ad96dc0b18e73c370f068845dfa633d84c3690dc6",
+    "app\\features\\temporal_features.py": "5d7b25c18b389dd3787a3b08196ae06a4ee13d38ad573531be79c620ff26bf2c",
+    "app\\graph\\__init__.py": "b556ba678b8d95e29ef2954855d0fcff9a6de199e42ae8600d98f21924df91a7",
+    "app\\graph\\graph_builder.py": "8b6b426be9e19d1a4eb9be3872a20ac46a7f076379ea29b26735a103ed5c477f",
+    "app\\graph\\graph_state.py": "a5821f4d00955fe736b2fe2a6777db05cca541abd04f57a11e0b72a47b70063f",
+    "app\\graph\\graph_utils.py": "ee42dc75ba5d73e798e4e693bda4de25c1e60f2ec52fe4737d773da01d387ea3",
+    "app\\ingestion\\__init__.py": "ae3b88840f5adddf97522b156d8af3f810a9fe512f5eb457a51037a7e6f52a13",
+    "app\\ingestion\\base_adapter.py": "6e06fd2a2162af2c4e0df1d629fbf928b0367078f58e0355c48b1a0dfabeaaca",
+    "app\\ingestion\\higgs_adapter.py": "05e5fab8add51d56dc8f9018a5eb3984aad789cefae9154d6533b6fae86f1c20",
+    "app\\ingestion\\validators.py": "f7d91c97d2d92c415c94b5b08f4134d19419d91974d53f35719ad752324d0160",
+    "app\\mitigation\\__init__.py": "9a3ca4c12301c56afb56279d78639ae8d140c5ecfb4d95076a561ba47ed35186",
+    "app\\mitigation\\actions.py": "8eb67f82720a75bd0ac759a80f88984ab39345d6cf9eebbecfc9b26ba1ec1f09",
+    "app\\mitigation\\engine.py": "0ecf0b6676dea6eb195f984feba2dbcc785b909f10ebf5eb524ae8626b21f241",
+    "app\\mitigation\\evaluator.py": "48a97a98e3dd4dfba0eb5f34efee43e32259ad84dce34b8f5aed123edf75e1d4",
+    "app\\mitigation\\result.py": "5565ba41408ceb3d65eebb2b8b1d41fd967aa0fdb46a77dd88a2b385cd746cca",
+    "app\\pipeline.py": "1290aa79c43eba0872016900521e337bc17393b71fcc47bd5be46bae4f9c6696",
+    "app\\preprocessing\\__init__.py": "fb5034fdababaa460f0677aea5eb5b1ae2af64e852eab572c30638c5e6dbe031",
+    "app\\preprocessing\\cleaner.py": "aa7f5795cc3020c16b47a029d38d00875435c018d2792641a2b29ae81c3f40c4",
+    "app\\preprocessing\\normalizer.py": "beccb7d8b4678036c2862e4e070ba8a21abf68a8058230d3216d27f0224d278c",
+    "app\\risk\\__init__.py": "e674633be0793938bef5be661a996a75143fd7bb4d7b0342af671e36c5197513",
+    "app\\risk\\risk_assessor.py": "87588764da1449a459901e491b27b251a5cf42f82fc4e8c93d8f9bef43574751",
+    "app\\sna\\__init__.py": "88c4bc84384a0379aa85965584099b4205677569ee27f01ab266a6c4eaead477",
+    "app\\sna\\communities.py": "ef5d436a8bbd4592aa733f731046ce3f69532a56202488661386896e2e1b9771",
+    "app\\sna\\network_metrics.py": "798f384ba5544d2ecda832666c60bfa13edf0c66fabdb8ec87222cb9813ffb44",
+    "app\\sna\\node_metrics.py": "b2bb7ab8d55b4b7ad0b0e11b0c052703200ad929ab1524de5cbdab1af4b6d072",
+    "app\\sna\\sna_engine.py": "dfa49b424c1d42a37e19cbff53dd8ceb90ae5e0a2481a1535796f583bbf355bc",
+    "app\\storage\\__init__.py": "ba19bb6deb64ab1f221a763d58f2e8e2f8c3bd22937163e7ab96aa8ee284fd0c",
+    "app\\storage\\database.py": "02497401e1647d3cb6f2c8fc1f2cb6594ab83e07a9bf04634dc22051126f840c",
+    "app\\storage\\repositories.py": "fb7832346940a8436aa2261ee510a13ea7cef22fefe352352fe305daba4991de",
+    "app\\streaming\\__init__.py": "d4bac1f1c05f6ba1153c53f170e6feceec8a9d0c7a0a4f46ab4c3cab5dd88286",
+    "app\\streaming\\event_queue.py": "7af905052477f21f1edb610c2204a98f26d2b324eb639dded53976e0e6c2c51f",
+    "app\\streaming\\replay_engine.py": "afd709acd59d7c3a61dc9d93f95fe3fb13adf616c645f1489d85a97762786545",
+    "app\\streaming\\time_window.py": "713e7362d9721b4013d3479ea0c7db05785ebb9bef2a55d2661ac8e869a753c9",
+    "experiments\\full_higgs_baseline\\20261001_075733\\run_summary.json": "4fea711b8c3a4311a15d2e70162c9107dc13b7725223dceef0745c349c8ddf5a",
+    "experiments\\full_higgs_baseline\\20261001_075733\\windows.jsonl": "bbe86fa892a7bc06d894e43f8a0ee7e22df37cc5ae1bad918186c1258a676a4e",
+    "experiments\\full_higgs_baseline\\20261001_075733\\run.log": "32bb51fd1c4ea0719e0f517e3eb9a62f429ae11081f581788f392a14713b06df",
+    "experiments\\full_higgs_baseline_analysis\\FULL_BASELINE_MANIFEST.json": "e0a9b163c9e0a22981ee74bc505ec517be9d828fda44574d6809afc01e4679d5",
+    "experiments\\full_higgs_baseline_analysis\\audit\\AUDIT.json": "80524c7704926b7fe24429cc8f6a70836c7345515e122ee80f98a0455095dfcb",
+    "experiments\\full_higgs_baseline_analysis\\findings.md": "ee6f3430de16964515118bca3eda2054699ec5765e393ddec4eb5695a0b52c0c",
+    "experiments\\full_higgs_baseline_analysis\\per_window_flat.csv": "a506770f21c3307e0204bd16e90fa115000dafe0f65186969ef87657632309fa"
+  },
+  "hash_counts": {
+    "source_files": 54,
+    "run_artifacts": 3,
+    "analysis_artifacts": 4,
+    "total": 61
+  },
+  "limitations": [
+    "Peak RSS not captured during the run.",
+    "No git repository exists; hashes serve as the manual baseline snapshot.",
+    "No ground-truth labels for the Higgs temporal dataset at window level; analysis is descriptive.",
+    "The 33M figure in the original project handoff was incorrect \u2014 the actual dataset is the 563,069-line Higgs temporal activity file."
+  ],
+  "handoff_document": "BASELINE_HANDOFF.md"
+}

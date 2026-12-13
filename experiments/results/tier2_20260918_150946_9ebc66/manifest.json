@@ -1,0 +1,67 @@
+{
+  "experiment_id": "tier2_20260918_150946_9ebc66",
+  "written_at": "2026-09-18T15:30:03.378225+00:00",
+  "kind": "tier2",
+  "dataset": "higgs",
+  "mode": "sample",
+  "track_a_events": 5000,
+  "track_b_events": 50000,
+  "window_minutes": 15,
+  "warmup_windows": 22,
+  "tolerance": 2,
+  "thresholds": [
+    0.4,
+    0.6,
+    0.8
+  ],
+  "detectors": [
+    "volume",
+    "sna",
+    "zscore",
+    "ewma",
+    "fusion"
+  ],
+  "track_a_types": [
+    "NODE_ACTIVITY_BURST",
+    "EDGE_BURST",
+    "COORDINATED_GROUP",
+    "COMMUNITY_PERTURBATION",
+    "TEMPORAL_DRIFT",
+    "NETWORK_STRUCTURAL_CHANGE"
+  ],
+  "track_b_types": [
+    "EDGE_BURST",
+    "COORDINATED_GROUP",
+    "COMMUNITY_PERTURBATION",
+    "NETWORK_STRUCTURAL_CHANGE"
+  ],
+  "severities": [
+    "low",
+    "medium",
+    "high"
+  ],
+  "seeds": [
+    42,
+    100,
+    200,
+    300,
+    400
+  ],
+  "total_runs": 150,
+  "total_failures": 0,
+  "total_runtime_seconds": 1217.236,
+  "track_b_windows": {
+    "EDGE_BURST|low": 148,
+    "EDGE_BURST|medium": 166,
+    "EDGE_BURST|high": 209,
+    "COORDINATED_GROUP|low": 245,
+    "COORDINATED_GROUP|medium": 249,
+    "COORDINATED_GROUP|high": 253,
+    "COMMUNITY_PERTURBATION|low": 256,
+    "COMMUNITY_PERTURBATION|medium": 260,
+    "COMMUNITY_PERTURBATION|high": 264,
+    "NETWORK_STRUCTURAL_CHANGE|low": 267,
+    "NETWORK_STRUCTURAL_CHANGE|medium": 270,
+    "NETWORK_STRUCTURAL_CHANGE|high": 273
+  }
+}

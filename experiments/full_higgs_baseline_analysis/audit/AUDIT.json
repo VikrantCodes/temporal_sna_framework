@@ -1,0 +1,22 @@
+{
+  "run_id": "4da9cd5a52b4",
+  "source_run_summary": "experiments\\full_higgs_baseline\\20261001_075733\\run_summary.json",
+  "windows_jsonl": "experiments\\full_higgs_baseline\\20261001_075733\\windows.jsonl",
+  "db_row_counts": {
+    "window_metrics": 672,
+    "feature_vectors": 672,
+    "anomaly_events": 672,
+    "risk_assessments": 672,
+    "action_decisions": 672,
+    "mitigation_results": 672
+  },
+  "window_id_alignment": {
+    "min_window_id": 0,
+    "max_window_id": 671,
+    "n_unique": 672,
+    "expected_n": 672,
+    "contiguous": true
+  },
+  "all_tables_match": true,
+  "generated_at_utc": "2026-10-01T10:24:30.137034+00:00"
+}

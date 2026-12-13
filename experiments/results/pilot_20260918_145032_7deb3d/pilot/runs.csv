@@ -1,0 +1,9 @@
+run_id,seed,track,anomaly_type,severity,injection_id,anomaly_start_window,anomaly_end_window,target_window,volume_change_ratio,volume_preservation_success,n_events_injected,n_baseline_events_removed,runtime_seconds,event_count
+A_EDGE_s42,42,A,EDGE_BURST,medium,inj_369ac44b,40,40,40,11.538462,False,150,0,1.366,5000
+A_EDGE_s100,100,A,EDGE_BURST,medium,inj_07414f88,40,40,40,11.538462,False,150,0,0.832,5000
+B_EDGE_s42,42,B,EDGE_BURST,medium,inj_53fe1c47,264,264,264,0.0,True,150,150,10.015,50000
+B_EDGE_s100,100,B,EDGE_BURST,medium,inj_34a5f53d,264,264,264,0.0,True,150,150,15.553,50000
+A_COORD_s42,42,A,COORDINATED_GROUP,medium,inj_f900683d,60,60,60,3.409091,False,150,0,1.017,5000
+A_COORD_s100,100,A,COORDINATED_GROUP,medium,inj_7ac5057c,60,60,60,3.409091,False,150,0,1.25,5000
+B_COORD_s42,42,B,COORDINATED_GROUP,medium,inj_eec34146,270,270,270,0.0,True,150,150,6.121,50000
+B_COORD_s100,100,B,COORDINATED_GROUP,medium,inj_cc66337c,270,270,270,0.0,True,150,150,5.814,50000

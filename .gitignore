@@ -1,0 +1,132 @@
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+*.py.class
+.DS_Store
+
+# macOS metadata
+.DS_Store
+**/.DS_Store
+__MACOSX/
+
+# Local environments and secrets
+venv/
+.venv/
+.env
+.env.*
+
+# Local research outputs and patch backups
+research_runs/
+backups/
+*.log
+!experiments/logs/*.log
+*.bak
+*.before_*
+!docs/archive/patch-history/*.bak*
+!docs/archive/patch-history/*.before_*
+!data/db/archive/*.bak*
+
+# Editor / OS scratch
+*.swp
+*.swo
+
+# Temporal SNA v6 research-job patch additions
+**/__pycache__/
+**/.DS_Store
+__MACOSX/
+
+# --- Temporal SNA v6 generated-file hygiene (managed block) ---
+# macOS metadata
+.DS_Store
+**/.DS_Store
+__MACOSX/
+
+# Python bytecode and test/tool caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.Pytest Cache? Actually .pytest_cache
+.pytest_cache/
+.mypy_cache/
+.RuffCache? .ruff_cache/
+.coverage
+.htmlcov/
+
+# Local virtual environments and private environment files
+.venv/
+venv/
+.env
+.env.*
+
+!.env.example
+
+# Local patch staging and generated API-job runtime state
+.patch_staging/
+research_runs/api_jobs/
+
+# Standalone runtime logs; curated experiment logs can be force-added if required
+*.log
+
+# End Temporal SNA v6 generated-file hygiene
+
+# Additional cleanup targets
+# Redundant partial download archives (.download0)
+*.download[0-9]*
+
+# Local agent & editor settings
+.openclaude/
+.vscode/
+
+# Patch directories
+.patch_build/
+
+# Release artifacts produced by build_reproducible_release.py
+release_artifacts/
+
+# Non-editable data folders
+data/public/elliptic/
+
+# Private key / credentials
+-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|github_pat_|gh[pousr]_[A-Za-z0-9]{30,}|xox[baprs]-|sk-[A-Za-z0-9]{20,}
+
+# Hard-coded secret assignments
+(api[_ -]?key|secret|password|access[_ -]?token|auth[_ -]?token)[[:space:]]*[:=][[:space:]]*["'][^"']{8,}["']
+
+# Empty/unused paths
+dashboard/
+
+# OS-specific venv files
+env/
+
+# Generated handoff, patch, and audit markdown (keep README.md and canonical docs/)
+/BASELINE_HANDOFF.md
+/COLLECTIVE_STATE_DESIGN.md
+/DECISION_POLICY_SENSITIVITY_PATCH.md
+/IMPLEMENTATION_HANDOFF.md
+/LOCAL_LM_STUDIO_MODEL_PLAN.md
+/MODEL_COVERAGE_AND_FAIRNESS.md
+/PROJECT_IDENTITY.md
+/README_DETECTOR_FUSION_ABLATION.md
+/RECOVERY_AWARE_ISOLATED_EPISODE_V3.md
+/REMAINING_MODULES_IMPLEMENTATION_NOTES.md
+/RESEARCH_INTEGRATION_SYNC_PATCH.md
+/docs/ADVANCED_RESEARCH_MODULE_COMPLETION.md
+/docs/DUAL_SOCIETY_*.md
+/docs/END_TO_END_*.md
+/docs/FRAMEWORK_COMPLETION_PATCH_V1_6.md
+/docs/INTEGRATED_RESEARCH_GAP_CLOSURE.md
+/docs/MANUAL_ACCEPTANCE_CHECKLIST.md
+/docs/MODEL_EXPANSION_AND_EXECUTION_INTEGRITY.md
+/docs/PAIRED_VOLUME_AND_THRESHOLD_TRANSPORT_FIX.md
+/docs/POST_RUN_RESULTS_INTEGRITY_AND_MODULE_STATUS.md
+/docs/PUBLIC_*.md
+/docs/REMAINING_SCIENTIFIC_GAPS_IMPLEMENTATION.md
+/docs/RESEARCH_JOB_API_V6.md
+/docs/V13_RUNTIME_REPAIR.md
+/docs/V6_*.md
+/docs/archive/
+/docs/audits/
+/experiments/EXPERIMENT_DESIGN.md
+/experiments/SEVERITY_DESIGN.md
+/experiments/full_higgs_baseline_analysis/findings.md
+/experiments/tier3/final_analysis/reports/findings.md

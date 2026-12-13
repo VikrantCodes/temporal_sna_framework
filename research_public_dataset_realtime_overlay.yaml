@@ -1,0 +1,122 @@
+# Research-only public temporal dataset overlay. Applied last by the runner.
+# It never modifies app/config/settings.yaml or the frozen baseline files.
+
+run:
+  artifact_root: research_runs/public_dataset_realtime
+
+# The runner supplies the absolute path to data/public/CollegeMsg.txt.gz and
+# dynamically registers this adapter in-process (no permanent registry edit).
+dataset:
+  name: public_collegemsg_temporal
+  adapter: college_msg_public
+  file_path: data/public/CollegeMsg.txt.gz
+  allow_self_loops: false
+  deduplicate: true
+
+preprocessing:
+  cleaner:
+    allow_self_loops: false
+    deduplicate: true
+  normalizer:
+    lowercase_nodes: false
+    strip_whitespace: true
+
+# CollegeMsg spans approximately 193 days. Six-hour windows yield a similar
+# model-window count to the prior 672-window HIGGS experiment. The runner keeps
+# original timestamps and accelerates only the wall-clock wait by --speedup.
+stream:
+  window_minutes: 360
+  replay_speed: real_time
+  start_time: null
+  end_time: null
+  max_windows: null
+
+benchmark:
+  enabled: true
+  train_fraction: 0.50
+  validation_fraction: 0.25
+  tolerance: 2
+  volume_preservation_tolerance: 0.05
+  protocol:
+    name: balanced_all_types_temporal_guard_v2
+    randomize_target_windows: true
+    guard_windows: 28
+    anomaly_families:
+      - NODE_ACTIVITY_BURST
+      - EDGE_BURST
+      - COORDINATED_GROUP
+      - COMMUNITY_PERTURBATION
+      - TEMPORAL_DRIFT
+      - NETWORK_STRUCTURAL_CHANGE
+
+# Feasible local/offline extensions. These run on the public graph plus
+# controlled synthetic episodes; none claims native real-world anomaly labels.
+ai_twin:
+  enabled: true
+  lookback: 4
+  hidden_layers: [64, 32]
+  max_targets: 24
+  epochs: 120
+  batch_size: 32
+  random_state: 42
+  minimum_validation_skill: 0.02
+
+mitigation_research:
+  enabled: true
+  max_samples: 12
+  accept_threshold: 0.05
+  risk_levels: [medium, high, critical]
+
+# Do not fabricate independent risk-impact labels from anomaly injection or
+# the traditional risk score. This branch must remain pending until a real,
+# provenance-documented risk outcome target is supplied.
+risk_learning:
+  enabled: true
+  labels_path: null
+  label_manifest_path: null
+  require_independent_label_manifest: true
+  independent_labels: false
+  label_source: ""
+
+# These checks should emit explicit pending states until their independent
+# target data/reference tables are supplied; schema readiness is not a result.
+generalization:
+  enabled: true
+  dataset_paths: []
+  source_features_csv: null
+  source_labels_csv: null
+  target_features_csv: null
+  target_labels_csv: null
+
+representation_parity:
+  enabled: true
+  reference_feature_csv: null
+  require_clean_candidate_run: true
+  atol: 1.0e-10
+  rtol: 1.0e-8
+
+# Avoid a hidden non-local reasoning dependency. The runner enables the
+# separate local-only agentic branch only after probing LM Studio on localhost.
+agentic:
+  enabled: false
+  local_only: true
+  sample_size: 12
+  counterfactual_check: true
+  lm_studio:
+    enabled: true
+    base_url: http://127.0.0.1:1234
+    model: auto
+    timeout_seconds: 120
+    temperature: 0.2
+    max_tokens: 400
+
+mitigation_comparison:
+  enabled: false
+  sample_size: 12
+  require_agentic: true
+
+# A deterministic policy sensitivity overlay can still be applied by the
+# caller; turn off its LLM reasoner here even when the controller is enabled.
+collective_controller:
+  reasoner:
+    enabled: false

@@ -1,0 +1,416 @@
+{
+  "seed": 42,
+  "dataset_name": "higgs",
+  "dataset_mode": "sample",
+  "event_count": 5000,
+  "window_minutes": 15,
+  "warmup_windows": 22,
+  "anomaly_types": [
+    "COMMUNITY_PERTURBATION",
+    "COORDINATED_GROUP",
+    "EDGE_BURST",
+    "NETWORK_STRUCTURAL_CHANGE",
+    "NODE_ACTIVITY_BURST",
+    "TEMPORAL_DRIFT"
+  ],
+  "injections": [
+    {
+      "anomaly_type": "NODE_ACTIVITY_BURST",
+      "target_window": 35,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 0,
+      "seed": 101
+    },
+    {
+      "anomaly_type": "EDGE_BURST",
+      "target_window": 45,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 0,
+      "seed": 201
+    },
+    {
+      "anomaly_type": "COORDINATED_GROUP",
+      "target_window": 55,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 0,
+      "seed": 301
+    },
+    {
+      "anomaly_type": "COMMUNITY_PERTURBATION",
+      "target_window": 65,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 0,
+      "seed": 401
+    },
+    {
+      "anomaly_type": "TEMPORAL_DRIFT",
+      "target_window": 75,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 0,
+      "seed": 501
+    },
+    {
+      "anomaly_type": "NETWORK_STRUCTURAL_CHANGE",
+      "target_window": 100,
+      "severity": "medium",
+      "duration_windows": 1,
+      "n_nodes": 0,
+      "seed": 601
+    }
+  ],
+  "tolerance": 2,
+  "detector_names": [
+    "volume",
+    "sna",
+    "zscore",
+    "ewma",
+    "fusion"
+  ],
+  "n_windows": 119,
+  "n_injections": 6,
+  "detector_metrics": {
+    "volume": {
+      "detector_name": "volume",
+      "n_windows": 119,
+      "n_injections": 6,
+      "true_positives": 2,
+      "false_positives": 4,
+      "false_negatives": 4,
+      "precision": 0.3333,
+      "recall": 0.3333,
+      "f1": 0.3333,
+      "false_alarm_rate": 0.0449,
+      "false_alarm_count": 4,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.3933,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_6ae3c2bc",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 35,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_a35238f7",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 45,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_78d675bf",
+          "anomaly_type": "COORDINATED_GROUP",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_abb49ea9",
+          "anomaly_type": "COMMUNITY_PERTURBATION",
+          "severity": "medium",
+          "target_window": 65,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_73ee3401",
+          "anomaly_type": "TEMPORAL_DRIFT",
+          "severity": "medium",
+          "target_window": 75,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_89e24822",
+          "anomaly_type": "NETWORK_STRUCTURAL_CHANGE",
+          "severity": "medium",
+          "target_window": 100,
+          "detected": false,
+          "detection_delay": null
+        }
+      ]
+    },
+    "sna": {
+      "detector_name": "sna",
+      "n_windows": 119,
+      "n_injections": 6,
+      "true_positives": 6,
+      "false_positives": 4,
+      "false_negatives": 0,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75,
+      "false_alarm_rate": 0.0449,
+      "false_alarm_count": 4,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.6049,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_6ae3c2bc",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 35,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_a35238f7",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 45,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_78d675bf",
+          "anomaly_type": "COORDINATED_GROUP",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_abb49ea9",
+          "anomaly_type": "COMMUNITY_PERTURBATION",
+          "severity": "medium",
+          "target_window": 65,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_73ee3401",
+          "anomaly_type": "TEMPORAL_DRIFT",
+          "severity": "medium",
+          "target_window": 75,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_89e24822",
+          "anomaly_type": "NETWORK_STRUCTURAL_CHANGE",
+          "severity": "medium",
+          "target_window": 100,
+          "detected": true,
+          "detection_delay": 0
+        }
+      ]
+    },
+    "zscore": {
+      "detector_name": "zscore",
+      "n_windows": 119,
+      "n_injections": 6,
+      "true_positives": 6,
+      "false_positives": 14,
+      "false_negatives": 0,
+      "precision": 0.3,
+      "recall": 1.0,
+      "f1": 0.4615,
+      "false_alarm_rate": 0.1573,
+      "false_alarm_count": 14,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.5108,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_6ae3c2bc",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 35,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_a35238f7",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 45,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_78d675bf",
+          "anomaly_type": "COORDINATED_GROUP",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_abb49ea9",
+          "anomaly_type": "COMMUNITY_PERTURBATION",
+          "severity": "medium",
+          "target_window": 65,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_73ee3401",
+          "anomaly_type": "TEMPORAL_DRIFT",
+          "severity": "medium",
+          "target_window": 75,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_89e24822",
+          "anomaly_type": "NETWORK_STRUCTURAL_CHANGE",
+          "severity": "medium",
+          "target_window": 100,
+          "detected": true,
+          "detection_delay": 0
+        }
+      ]
+    },
+    "ewma": {
+      "detector_name": "ewma",
+      "n_windows": 119,
+      "n_injections": 6,
+      "true_positives": 2,
+      "false_positives": 23,
+      "false_negatives": 4,
+      "precision": 0.08,
+      "recall": 0.3333,
+      "f1": 0.129,
+      "false_alarm_rate": 0.2584,
+      "false_alarm_count": 23,
+      "mean_detection_delay": 1.0,
+      "median_detection_delay": 2,
+      "pr_auc": 0.2869,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_6ae3c2bc",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 35,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_a35238f7",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 45,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_78d675bf",
+          "anomaly_type": "COORDINATED_GROUP",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_abb49ea9",
+          "anomaly_type": "COMMUNITY_PERTURBATION",
+          "severity": "medium",
+          "target_window": 65,
+          "detected": false,
+          "detection_delay": null
+        },
+        {
+          "injection_id": "inj_73ee3401",
+          "anomaly_type": "TEMPORAL_DRIFT",
+          "severity": "medium",
+          "target_window": 75,
+          "detected": true,
+          "detection_delay": 2
+        },
+        {
+          "injection_id": "inj_89e24822",
+          "anomaly_type": "NETWORK_STRUCTURAL_CHANGE",
+          "severity": "medium",
+          "target_window": 100,
+          "detected": true,
+          "detection_delay": 0
+        }
+      ]
+    },
+    "fusion": {
+      "detector_name": "fusion",
+      "n_windows": 119,
+      "n_injections": 6,
+      "true_positives": 6,
+      "false_positives": 31,
+      "false_negatives": 0,
+      "precision": 0.1622,
+      "recall": 1.0,
+      "f1": 0.2791,
+      "false_alarm_rate": 0.3483,
+      "false_alarm_count": 31,
+      "mean_detection_delay": 0.0,
+      "median_detection_delay": 0,
+      "pr_auc": 0.4322,
+      "tolerance": 2,
+      "per_injection": [
+        {
+          "injection_id": "inj_6ae3c2bc",
+          "anomaly_type": "NODE_ACTIVITY_BURST",
+          "severity": "medium",
+          "target_window": 35,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_a35238f7",
+          "anomaly_type": "EDGE_BURST",
+          "severity": "medium",
+          "target_window": 45,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_78d675bf",
+          "anomaly_type": "COORDINATED_GROUP",
+          "severity": "medium",
+          "target_window": 55,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_abb49ea9",
+          "anomaly_type": "COMMUNITY_PERTURBATION",
+          "severity": "medium",
+          "target_window": 65,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_73ee3401",
+          "anomaly_type": "TEMPORAL_DRIFT",
+          "severity": "medium",
+          "target_window": 75,
+          "detected": true,
+          "detection_delay": 0
+        },
+        {
+          "injection_id": "inj_89e24822",
+          "anomaly_type": "NETWORK_STRUCTURAL_CHANGE",
+          "severity": "medium",
+          "target_window": 100,
+          "detected": true,
+          "detection_delay": 0
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 2.69,
+  "experiment_id": "exp6_20260918_135812_aa5cd3",
+  "written_at": "2026-09-18T13:58:15.193891+00:00"
+}

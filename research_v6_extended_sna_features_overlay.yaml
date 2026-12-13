@@ -1,0 +1,7 @@
+# Research-only extended SNA feature view. Use a distinct output root because this changes model inputs.
+sna_extended:
+  enabled: true
+  include_in_model_features: true
+  max_exact_nodes: 2500
+  max_exact_edges: 50000
+  max_bridge_nodes: 5000

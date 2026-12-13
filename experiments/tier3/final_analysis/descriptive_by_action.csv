@@ -1,0 +1,5 @@
+action,n,n_accepted,acceptance_rate,positive_reduction_rate,negative_reduction_rate,no_change_rate,mean_reduction_ratio,median_reduction_ratio,mean_mitigation_score,mean_intervention_cost,mean_baseline_score,mean_counterfactual_score,baseline_saturated_rate,counterfactual_saturated_rate
+EDGE_DOWNWEIGHTING,150,9,0.06,0.58,0.42,0.0,-0.079355,0.001052,-0.294366,0.430022,0.662571,0.684841,0.6,0.0
+EDGE_PRUNING,150,25,0.1667,0.4333,0.5667,0.0,-0.081006,-0.027446,-0.216191,0.270371,0.662571,0.676607,0.6,0.0
+NODE_ACTIVITY_THROTTLING,150,1,0.0067,0.2867,0.2133,0.5,-0.062368,0.0,-0.121157,0.117577,0.662571,0.685244,0.6,0.0
+SUBGRAPH_ISOLATION_SIMULATION,150,7,0.0467,0.18,0.2867,0.5333,-0.069291,0.0,-0.090067,0.041552,0.662571,0.68639,0.6,0.0

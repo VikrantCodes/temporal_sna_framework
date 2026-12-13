@@ -1,0 +1,150 @@
+{
+  "frozen_dir": "C:\\Users\\tanay\\temporal_sna_framework\\experiments\\results\\tier3_20260918_203702_bb1dc4\\tier3",
+  "n_rows_total": 750,
+  "n_unique_run_ids": 150,
+  "n_actual_interventions": 600,
+  "n_no_action_controls": 150,
+  "n_accepted_total": 192,
+  "n_accepted_interventions": 42,
+  "n_rejected_interventions": 558,
+  "actions": {
+    "NO_ACTION": 150,
+    "EDGE_DOWNWEIGHTING": 150,
+    "EDGE_PRUNING": 150,
+    "NODE_ACTIVITY_THROTTLING": 150,
+    "SUBGRAPH_ISOLATION_SIMULATION": 150
+  },
+  "anomaly_types": {
+    "EDGE_BURST": 150,
+    "COORDINATED_GROUP": 150,
+    "COMMUNITY_PERTURBATION": 150,
+    "NETWORK_STRUCTURAL_CHANGE": 150,
+    "NODE_ACTIVITY_BURST": 75,
+    "TEMPORAL_DRIFT": 75
+  },
+  "tracks": {
+    "A": 450,
+    "B": 300
+  },
+  "severities": {
+    "low": 250,
+    "medium": 250,
+    "high": 250
+  },
+  "risk_levels": {
+    "critical": 425,
+    "high": 130,
+    "medium": 120,
+    "low": 75
+  },
+  "anomaly_type_x_track": {
+    "COMMUNITY_PERTURBATION|A": 75,
+    "COMMUNITY_PERTURBATION|B": 75,
+    "COORDINATED_GROUP|A": 75,
+    "COORDINATED_GROUP|B": 75,
+    "EDGE_BURST|A": 75,
+    "EDGE_BURST|B": 75,
+    "NETWORK_STRUCTURAL_CHANGE|A": 75,
+    "NETWORK_STRUCTURAL_CHANGE|B": 75,
+    "NODE_ACTIVITY_BURST|A": 75,
+    "TEMPORAL_DRIFT|A": 75
+  },
+  "risk_x_action": {
+    "critical|EDGE_DOWNWEIGHTING": 85,
+    "critical|EDGE_PRUNING": 85,
+    "critical|NODE_ACTIVITY_THROTTLING": 85,
+    "critical|NO_ACTION": 85,
+    "critical|SUBGRAPH_ISOLATION_SIMULATION": 85,
+    "high|EDGE_DOWNWEIGHTING": 26,
+    "high|EDGE_PRUNING": 26,
+    "high|NODE_ACTIVITY_THROTTLING": 26,
+    "high|NO_ACTION": 26,
+    "high|SUBGRAPH_ISOLATION_SIMULATION": 26,
+    "low|EDGE_DOWNWEIGHTING": 15,
+    "low|EDGE_PRUNING": 15,
+    "low|NODE_ACTIVITY_THROTTLING": 15,
+    "low|NO_ACTION": 15,
+    "low|SUBGRAPH_ISOLATION_SIMULATION": 15,
+    "medium|EDGE_DOWNWEIGHTING": 24,
+    "medium|EDGE_PRUNING": 24,
+    "medium|NODE_ACTIVITY_THROTTLING": 24,
+    "medium|NO_ACTION": 24,
+    "medium|SUBGRAPH_ISOLATION_SIMULATION": 24
+  },
+  "aggregate_summary_json": {
+    "experiment_id": "tier3_20260918_203702_bb1dc4",
+    "kind": "tier3_full",
+    "n_configurations": 150,
+    "n_evaluations": 750,
+    "n_accepted": 192,
+    "n_rejected": 558,
+    "n_no_action": 150,
+    "runtime_seconds": 319.501,
+    "by_action": {
+      "NO_ACTION": {
+        "n": 150,
+        "acc": 150
+      },
+      "EDGE_DOWNWEIGHTING": {
+        "n": 150,
+        "acc": 9
+      },
+      "EDGE_PRUNING": {
+        "n": 150,
+        "acc": 25
+      },
+      "NODE_ACTIVITY_THROTTLING": {
+        "n": 150,
+        "acc": 1
+      },
+      "SUBGRAPH_ISOLATION_SIMULATION": {
+        "n": 150,
+        "acc": 7
+      }
+    },
+    "by_severity": {
+      "low": {
+        "n": 250,
+        "acc": 68
+      },
+      "medium": {
+        "n": 250,
+        "acc": 73
+      },
+      "high": {
+        "n": 250,
+        "acc": 51
+      }
+    },
+    "by_risk_level": {
+      "critical": {
+        "n": 425,
+        "acc": 100
+      },
+      "high": {
+        "n": 130,
+        "acc": 48
+      },
+      "medium": {
+        "n": 120,
+        "acc": 28
+      },
+      "low": {
+        "n": 75,
+        "acc": 16
+      }
+    },
+    "by_track": {
+      "A": {
+        "n": 450,
+        "acc": 116
+      },
+      "B": {
+        "n": 300,
+        "acc": 76
+      }
+    }
+  },
+  "freeze_manifest_frozen_at": "2026-09-25T16:43:34.515941+00:00",
+  "freeze_manifest_status": "FROZEN"
+}

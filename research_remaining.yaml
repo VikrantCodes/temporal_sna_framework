@@ -1,0 +1,21 @@
+# Optional overlay for the post-v5 research stages.
+# Keep all of these disabled until the balanced v5 benchmark is clean.
+
+mitigation_research:
+  enabled: false
+  max_samples: 48
+  accept_threshold: 0.05
+  risk_levels: [medium, high, critical]
+
+ai_twin:
+  enabled: false
+  lookback: 4
+  hidden_layers: [64, 32]
+  max_targets: 24
+  epochs: 300
+  batch_size: 32
+  random_state: 42
+
+generalization:
+  enabled: false
+  dataset_paths: []

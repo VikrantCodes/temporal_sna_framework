@@ -1,0 +1,24 @@
+==============================================================================
+50K POST-FIX REGRESSION — POST_FIX_RUN_A vs POST_FIX_RUN_B
+==============================================================================
+Run A windows : 279
+Run B windows : 279
+Run A runtime : 60.60s
+Run B runtime : 63.35s
+Identical     : 279
+Differing     : 0
+
+SPECIAL WINDOWS
+------------------------------------------------------------------------------
+  [OK ] W= 117  base 0.6660/0.6660  risk 0.6992/0.6992  act EDGE_PRUNING/EDGE_PRUNING  cf 0.7634694062517635/0.7634694062517635  acc False/False
+  [OK ] W= 118  base 0.3158/0.3158  risk 0.4315/0.4315  act EDGE_DOWNWEIGHTING/EDGE_DOWNWEIGHTING  cf 0.4133473450318076/0.4133473450318076  acc False/False
+  [OK ] W= 119  base 0.4268/0.4268  risk 0.5057/0.5057  act EDGE_DOWNWEIGHTING/EDGE_DOWNWEIGHTING  cf 0.4154110871184826/0.4154110871184826  acc False/False
+  [OK ] W= 120  base 0.4504/0.4504  risk 0.5286/0.5286  act EDGE_DOWNWEIGHTING/EDGE_DOWNWEIGHTING  cf 0.46624531889905674/0.46624531889905674  acc False/False
+  [OK ] W= 184  base 0.9289/0.9289  risk 0.9180/0.9180  act SUBGRAPH_ISOLATION_SIMULATION/SUBGRAPH_ISOLATION_SIMULATION  cf 0.7204661470210844/0.7204661470210844  acc True/True
+  [OK ] W= 218  base 0.8146/0.8146  risk 0.8140/0.8140  act SUBGRAPH_ISOLATION_SIMULATION/SUBGRAPH_ISOLATION_SIMULATION  cf 0.9299340744933147/0.9299340744933147  acc False/False
+  [OK ] W= 233  base 0.7145/0.7145  risk 0.8113/0.8113  act SUBGRAPH_ISOLATION_SIMULATION/SUBGRAPH_ISOLATION_SIMULATION  cf 0.6351311513771191/0.6351311513771191  acc True/True
+  [OK ] W= 278  base 0.9107/0.9107  risk 0.7498/0.7498  act EDGE_PRUNING/EDGE_PRUNING  cf 0.8854260667270055/0.8854260667270055  acc False/False
+
+==============================================================================
+POST-FIX 50K REGRESSION PASSED — traditional baseline is reproducible.
+==============================================================================

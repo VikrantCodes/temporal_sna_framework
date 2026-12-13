@@ -1,0 +1,47 @@
+{
+  "run_id": "4da9cd5a52b4",
+  "dataset": "data/raw/higgs-activity_time.txt",
+  "dataset_mode": "full",
+  "valid_events": 555481,
+  "skipped_events": 7588,
+  "windows": 672,
+  "warmup_windows": 22,
+  "first_timestamp": "2012-07-01T00:00:00+00:00",
+  "last_timestamp": "2012-07-08T00:00:00+00:00",
+  "runtime_seconds": 3359.3413090000104,
+  "configuration_summary": {
+    "window_minutes": 15,
+    "active_detectors": [
+      "zscore",
+      "ewma"
+    ],
+    "isolation_forest_enabled": false,
+    "fusion_weights": {
+      "zscore": 0.5,
+      "ewma": 0.5
+    },
+    "risk_thresholds": {
+      "medium": 0.35,
+      "high": 0.6,
+      "critical": 0.8
+    },
+    "mitigation_lambda_cost": 0.5,
+    "mitigation_accept_threshold": 0.05
+  },
+  "deterministic_fix_status": {
+    "temporal_features_py_sorted_sets": true,
+    "mitigation_actions_py_sorted_targets": true,
+    "verified_by_post_fix_50k_regression": true
+  },
+  "analysis_output_dir": "experiments\\full_higgs_baseline_analysis",
+  "source_run_summary_path": "experiments\\full_higgs_baseline\\20261001_075733\\run_summary.json",
+  "db_row_counts": {
+    "window_metrics": 672,
+    "feature_vectors": 672,
+    "anomaly_events": 672,
+    "risk_assessments": 672,
+    "action_decisions": 672,
+    "mitigation_results": 672
+  },
+  "created_at_utc": "2026-10-01T10:24:30.137034+00:00"
+}

@@ -1,0 +1,43 @@
+# Experiment configuration — 6-anomaly validation
+experiment:
+  seed: 42
+  tolerance: 2
+  base_config: app/config/settings.yaml
+
+  injections:
+    - anomaly_type: NODE_ACTIVITY_BURST
+      target_window: 35
+      severity: medium
+      duration_windows: 1
+      seed: 101
+
+    - anomaly_type: EDGE_BURST
+      target_window: 45
+      severity: medium
+      duration_windows: 1
+      seed: 201
+
+    - anomaly_type: COORDINATED_GROUP
+      target_window: 55
+      severity: medium
+      duration_windows: 1
+      seed: 301
+
+    - anomaly_type: COMMUNITY_PERTURBATION
+      target_window: 65
+      severity: medium
+      duration_windows: 1
+      mode: densify
+      seed: 401
+
+    - anomaly_type: TEMPORAL_DRIFT
+      target_window: 75
+      severity: medium
+      seed: 501
+
+    - anomaly_type: NETWORK_STRUCTURAL_CHANGE
+      target_window: 100
+      severity: medium
+      duration_windows: 1
+      mode: hub
+      seed: 601

@@ -1,0 +1,7 @@
+anomaly_type,n,n_accepted,acceptance_rate,positive_reduction_rate,negative_reduction_rate,no_change_rate,mean_reduction_ratio,median_reduction_ratio,mean_mitigation_score,mean_intervention_cost,mean_baseline_score,mean_counterfactual_score,baseline_saturated_rate,counterfactual_saturated_rate
+COMMUNITY_PERTURBATION,120,11,0.0917,0.4583,0.275,0.2667,-0.072137,0.0,-0.137826,0.131379,0.601098,0.619522,0.3333,0.0
+COORDINATED_GROUP,120,21,0.175,0.6083,0.1,0.2917,0.08451,0.006802,-0.020589,0.210198,0.726677,0.669164,0.8333,0.0
+EDGE_BURST,120,8,0.0667,0.2583,0.2917,0.45,0.010392,0.0,-0.090533,0.201849,0.789603,0.77965,1.0,0.0
+NETWORK_STRUCTURAL_CHANGE,120,0,0.0,0.1417,0.8583,0.0,-0.343523,-0.285266,-0.451044,0.215041,0.560121,0.702461,0.3333,0.0
+NODE_ACTIVITY_BURST,60,2,0.0333,0.7667,0.1667,0.0667,0.045868,0.008298,-0.206419,0.504573,0.830214,0.791479,1.0,0.0
+TEMPORAL_DRIFT,60,0,0.0,0.0,0.5,0.5,-0.134401,-0.105619,-0.198051,0.1273,0.440495,0.499631,0.0,0.0

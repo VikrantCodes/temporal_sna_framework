@@ -1,0 +1,8 @@
+# Research-layer base (install on top of requirements.txt)
+# PyTorch packages are intentionally kept separate because CUDA/MPS/TPU/NPU
+# installations use platform/vendor-specific wheels.
+torch>=2.2
+
+# Optional for later graph-library experiments; the current temporal GNN does
+# not require torch-geometric.
+# torch-geometric

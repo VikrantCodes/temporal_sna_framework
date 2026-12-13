@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Temporal Network Monitor</title>
+<style>
+  :root {
+    --bg:        #f5f7fb;
+    --card:      #ffffff;
+    --surface:   #ffffff;
+    --text:      #101828;
+    --muted:     #667085;
+    --muted2:    #98a2b3;
+    --border:    #e4e7ec;
+    --accent:    #2563eb;
+    --ok:        #059669;
+    --ok-soft:   #ecfdf5;
+    --warn:      #d97706;
+    --warn-soft: #fffbeb;
+    --high:      #ea580c;
+    --high-soft: #fff7ed;
+    --crit:      #dc2626;
+    --crit-soft: #fef2f2;
+    --shadow:    0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    padding: 14px 28px; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 10;
+  }
+  header .brand { display: flex; align-items: center; gap: 20px; }
+  header h1 {
+    margin: 0; font-size: 15px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text);
+  }
+  .nav { display: flex; gap: 4px; }
+  .nav a {
+    font-size: 12px; padding: 5px 12px; border-radius: 6px;
+    text-decoration: none; color: var(--muted);
+    border: 1px solid transparent;
+  }
+  .nav a:hover { color: var(--text); background: var(--bg); }
+  .nav a.active {
+    background: var(--accent); color: white;
+  }
+  .sysstatus {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--crit);
+  }
+  .dot.on { background: var(--ok); }
+
+  /* ---------- control bar ---------- */
+  .controls {
+    padding: 10px 28px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: center;
+    background: var(--surface);
+  }
+  .controls button {
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 14px; font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: inherit;
+  }
+  .controls button:hover:not(:disabled) {
+    border-color: var(--accent); color: var(--accent);
+  }
+  .controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .controls button.primary {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  .controls button.primary:hover:not(:disabled) {
+    background: #1d4ed8; color: white;
+  }
+  .controls .spacer { flex: 1; }
+  .controls label { font-size: 12px; color: var(--muted); }
+  .controls select {
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 10px; font-size: 13px; font-family: inherit;
+  }
+
+  /* ---------- info strip ---------- */
+  .info-strip {
+    padding: 8px 28px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
+    font-size: 12px; background: var(--bg); color: var(--muted);
+  }
+  .info-strip .badge {
+    padding: 3px 10px; border-radius: 999px;
+    font-weight: 600; font-size: 11px; letter-spacing: 0.05em;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  }
+  .info-strip .badge.state-RUNNING  { background: var(--ok-soft);   color: var(--ok);   border-color: transparent; }
+  .info-strip .badge.state-PAUSED   { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .info-strip .badge.state-STOPPED  { background: var(--crit-soft); color: var(--crit); border-color: transparent; }
+  .info-strip .badge.state-FINISHED { background: #eef2ff;          color: var(--accent); border-color: transparent; }
+  .info-strip .kv { display: inline-flex; gap: 6px; align-items: baseline; }
+  .info-strip .kv .k { color: var(--muted2); }
+  .info-strip .kv .v { color: var(--text); font-weight: 600; font-family: ui-monospace, "SFMono-Regular", monospace; }
+
+  /* ---------- main grid ---------- */
+  main {
+    padding: 20px 28px 40px;
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 11px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  .span4 { grid-column: span 4; }
+
+  /* ---------- overview cards ---------- */
+  .ov-label { font-size: 11px; color: var(--muted); text-transform: uppercase;
+              letter-spacing: 0.08em; font-weight: 600; margin-bottom: 8px; }
+  .ov-value { font-size: 26px; font-weight: 700; letter-spacing: -0.01em;
+              color: var(--text); }
+  .ov-sub { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .ov-ok   { color: var(--ok); }
+  .ov-warn { color: var(--warn); }
+  .ov-high { color: var(--high); }
+  .ov-crit { color: var(--crit); }
+  .risk-meter {
+    height: 6px; border-radius: 3px; background: var(--border);
+    margin-top: 10px; position: relative; overflow: hidden;
+  }
+  .risk-meter .fill {
+    height: 100%; border-radius: 3px; transition: width 0.2s;
+  }
+  .risk-threshold-row {
+    display: flex; justify-content: space-between;
+    font-size: 10px; color: var(--muted2); margin-top: 4px;
+  }
+
+  /* ---------- main alert ---------- */
+  .alert-main {
+    grid-column: span 4;
+    border-radius: 14px; padding: 26px 30px;
+    border: 2px solid var(--border); background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .alert-main .level {
+    font-size: 12px; letter-spacing: 0.14em;
+    font-weight: 700; text-transform: uppercase;
+  }
+  .alert-main .headline {
+    font-size: 26px; font-weight: 700; margin: 8px 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .alert-main .detail {
+    font-size: 14px; color: var(--muted); margin-bottom: 20px;
+  }
+  .alert-main .facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 20px; border-top: 1px solid var(--border); padding-top: 18px;
+  }
+  .alert-main .fact .k {
+    font-size: 10px; color: var(--muted2);
+    text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+  }
+  .alert-main .fact .v {
+    font-size: 15px; font-weight: 600; margin-top: 3px; color: var(--text);
+  }
+  .alert-main.risk-low      { border-color: var(--ok);   background: var(--ok-soft); }
+  .alert-main.risk-medium   { border-color: var(--warn); background: var(--warn-soft); }
+  .alert-main.risk-high     { border-color: var(--high); background: var(--high-soft); }
+  .alert-main.risk-critical { border-color: var(--crit); background: var(--crit-soft); }
+
+  /* ---------- network graph ---------- */
+  .graph-wrap {
+    position: relative;
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  #graph-canvas { display: block; width: 100%; height: 340px; cursor: crosshair; }
+  #graph-tooltip {
+    position: absolute; pointer-events: none;
+    background: rgba(16,24,40,0.92); color: white;
+    padding: 6px 10px; border-radius: 6px; font-size: 12px;
+    font-family: ui-monospace, "SFMono-Regular", monospace;
+    white-space: nowrap; opacity: 0; transition: opacity 0.1s;
+    z-index: 20;
+  }
+  .graph-meta {
+    display: flex; gap: 22px; margin-top: 10px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted);
+  }
+  .graph-meta .kv { display: inline-flex; gap: 6px; align-items: baseline; }
+  .graph-meta .k { color: var(--muted2); }
+  .graph-meta .v { color: var(--text); font-weight: 600;
+                   font-family: ui-monospace, monospace; }
+  .legend-row {
+    display: flex; gap: 16px; font-size: 11px; color: var(--muted);
+    margin-top: 8px; flex-wrap: wrap;
+  }
+  .legend-item { display: inline-flex; gap: 6px; align-items: center; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ---------- charts ---------- */
+  .chart-wrap {
+    position: relative;
+    background: #f9fafb; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px;
+  }
+  .chart-wrap canvas { display: block; width: 100%; height: 200px; }
+
+  /* ---------- tables ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    padding: 9px 12px; text-align: left;
+    border-bottom: 1px solid var(--border); vertical-align: middle;
+  }
+  th {
+    font-size: 10px; color: var(--muted2); text-transform: uppercase;
+    letter-spacing: 0.08em; font-weight: 700;
+    background: #fafbfc;
+  }
+  tr:last-child td { border-bottom: 0; }
+  .feed { max-height: 320px; overflow-y: auto;
+          border: 1px solid var(--border); border-radius: 10px; }
+  .sev { font-weight: 700; font-size: 11px; letter-spacing: 0.05em; }
+  .sev-high     { color: var(--high); }
+  .sev-critical { color: var(--crit); }
+  .status-ok  { color: var(--ok);   font-weight: 600; }
+  .status-no  { color: var(--muted); }
+
+  /* ---------- response panel ---------- */
+  .response-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .response-grid .stat .k {
+    font-size: 10px; color: var(--muted2); text-transform: uppercase;
+    letter-spacing: 0.08em; font-weight: 600;
+  }
+  .response-grid .stat .v {
+    font-size: 17px; font-weight: 700; margin-top: 5px; color: var(--text);
+  }
+  .badge-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    background: var(--bg); color: var(--muted);
+  }
+  .badge-pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-pill.no { background: var(--bg); color: var(--muted); }
+  .pos { color: var(--ok); }
+  .neg { color: var(--crit); }
+
+  footer {
+    padding: 16px 28px; color: var(--muted2); font-size: 11px;
+    border-top: 1px solid var(--border); background: var(--surface);
+    text-align: center;
+  }
+
+  @media (max-width: 1100px) {
+    main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .span3, .span4 { grid-column: span 2; }
+  }
+  @media (max-width: 700px) {
+    main { grid-template-columns: 1fr; }
+    .span2, .span3, .span4 { grid-column: span 1; }
+    .response-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Temporal Network Monitor</h1>
+    <nav class="nav">
+      <a href="/dashboard">Technical View</a>
+      <a href="/monitor" class="active">Monitoring View</a>
+    </nav>
+  </div>
+  <div class="sysstatus"><span id="dot" class="dot"></span><span id="status-text">connecting…</span></div>
+</header>
+
+<div class="controls">
+  <button id="btn-start" class="primary">Start New Replay</button>
+  <button id="btn-pause">Pause</button>
+  <button id="btn-resume">Resume</button>
+  <button id="btn-stop">Stop</button>
+  <button id="btn-reset">Reset</button>
+  <div class="spacer"></div>
+  <label for="run-select">Saved run</label>
+  <select id="run-select" title="Select a completed persisted run"></select>
+  <button id="btn-load-run">Load</button>
+  <label for="speed-select">Speed</label>
+  <select id="speed-select">
+    <option value="0.5">0.5x</option>
+    <option value="1" selected>1x</option>
+    <option value="2">2x</option>
+    <option value="5">5x</option>
+    <option value="10">10x</option>
+  </select>
+</div>
+
+<div class="info-strip">
+  <span class="badge state-IDLE" id="info-state">IDLE</span>
+  <span class="kv"><span class="k">Window</span><span class="v" id="info-window">–</span></span>
+  <span class="kv"><span class="k">Time</span><span class="v" id="info-time">–</span></span>
+  <span class="kv"><span class="k">Processed</span><span class="v" id="info-total">0</span></span>
+  <span class="kv"><span class="k">Speed</span><span class="v" id="info-speed">1x</span></span>
+</div>
+
+<main>
+
+  <!-- overview cards -->
+  <div class="card">
+    <div class="ov-label">Network status</div>
+    <div class="ov-value" id="ov-status">IDLE</div>
+    <div class="ov-sub" id="ov-status-sub">Replay not running</div>
+  </div>
+
+  <div class="card">
+    <div class="ov-label">Current activity</div>
+    <div class="ov-value" id="ov-activity">–</div>
+    <div class="ov-sub">interactions this window</div>
+  </div>
+
+  <div class="card">
+    <div class="ov-label">Active users</div>
+    <div class="ov-value" id="ov-users">–</div>
+    <div class="ov-sub">users seen this window</div>
+  </div>
+
+  <div class="card">
+    <div class="ov-label">Current risk</div>
+    <div class="ov-value" id="ov-risk">–</div>
+    <div class="ov-sub" id="ov-risk-sub">waiting for data</div>
+    <div class="risk-meter"><div class="fill" id="ov-risk-fill" style="width:0%;background:#059669"></div></div>
+    <div class="risk-threshold-row">
+      <span>0.0</span>
+      <span>thresholds: <span id="th-m">–</span> / <span id="th-h">–</span> / <span id="th-c">–</span></span>
+      <span>1.0</span>
+    </div>
+  </div>
+
+  <!-- main alert -->
+  <div class="alert-main risk-low" id="main-alert">
+    <div class="level" id="al-level">MONITORING</div>
+    <div class="headline" id="al-headline">Awaiting first window</div>
+    <div class="detail" id="al-detail">Start the replay to begin monitoring.</div>
+    <div class="facts">
+      <div class="fact"><div class="k">Time</div><div class="v" id="al-time">–</div></div>
+      <div class="fact"><div class="k">Window</div><div class="v" id="al-window">–</div></div>
+      <div class="fact"><div class="k">Affected users</div><div class="v" id="al-users">–</div></div>
+      <div class="fact"><div class="k">Risk score</div><div class="v" id="al-risk">–</div></div>
+      <div class="fact"><div class="k">Anomaly indication</div><div class="v" id="al-anomaly">–</div></div>
+      <div class="fact"><div class="k">Current response</div><div class="v" id="al-response">–</div></div>
+    </div>
+  </div>
+
+  <!-- network graph -->
+  <div class="card span3">
+    <h2>Current network</h2>
+    <div class="graph-wrap">
+      <canvas id="graph-canvas"></canvas>
+      <div id="graph-tooltip"></div>
+    </div>
+    <div class="graph-meta">
+      <div class="kv"><span class="k">Users</span><span class="v" id="net-nodes">–</span></div>
+      <div class="kv"><span class="k">Interactions</span><span class="v" id="net-edges">–</span></div>
+      <div class="kv"><span class="k">Communities</span><span class="v" id="net-comms">–</span></div>
+      <div class="kv"><span class="k">Showing</span><span class="v" id="net-shown">–</span></div>
+    </div>
+    <div class="legend-row">
+      <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>User</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#dc2626"></span>Affected user</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#cbd5e1"></span>Interaction</span>
+    </div>
+  </div>
+
+  <!-- response card -->
+  <div class="card">
+    <h2>Response taken</h2>
+    <div class="response-grid" style="grid-template-columns:1fr 1fr;">
+      <div class="stat"><div class="k">Action</div><div class="v" id="rp-action">–</div></div>
+      <div class="stat"><div class="k">Decision</div><div class="v"><span class="badge-pill" id="rp-decision">–</span></div></div>
+      <div class="stat"><div class="k">Activity before</div><div class="v" id="rp-before">–</div></div>
+      <div class="stat"><div class="k">Activity after</div><div class="v" id="rp-after">–</div></div>
+      <div class="stat" style="grid-column: span 2;">
+        <div class="k">Change</div><div class="v" id="rp-change">–</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- anomaly trend -->
+  <div class="card span2">
+    <h2>Anomaly score — recent windows</h2>
+    <div class="chart-wrap"><canvas id="anomaly-chart"></canvas></div>
+    <div class="ov-sub" style="margin-top:8px;">
+      Line = anomaly score per window. Dashed lines = anomaly-event risk score boundaries (medium ≥0.50, high ≥0.75, critical ≥0.90); these classes apply only when an anomaly is flagged.
+    </div>
+  </div>
+
+  <!-- risk trend -->
+  <div class="card span2">
+    <h2>Risk level — recent windows</h2>
+    <div class="chart-wrap"><canvas id="risk-chart"></canvas></div>
+    <div class="ov-sub" style="margin-top:8px;">
+      Line = risk score per window. Dashed lines = medium / high / critical thresholds.
+    </div>
+  </div>
+
+  <!-- recent alerts -->
+  <div class="card span4">
+    <h2>Recent alerts</h2>
+    <div class="feed">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th><th>Window</th><th>Severity</th>
+            <th>Anomaly</th><th>Risk</th><th>Response</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="alert-body">
+          <tr><td colspan="7" style="color:#98a2b3;">No alerts yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>Temporal SNA Framework • Monitoring view</footer>
+
+<script>
+/* ============================================================
+   Translation and constants
+============================================================ */
+const ACTION_LABELS = {
+  "NO_ACTION":                     "No response required",
+  "EDGE_PRUNING":                  "Connection removal",
+  "EDGE_DOWNWEIGHTING":            "Connection influence reduction",
+  "NODE_ACTIVITY_THROTTLING":      "User activity throttling",
+  "SUBGRAPH_ISOLATION_SIMULATION": "Network isolation simulation",
+};
+const RISK_TEXT = {
+  low:      { level: "MONITORING",         headline: "Normal activity",       detail: "No significant abnormal activity detected." },
+  medium:   { level: "MONITORING",         headline: "Elevated activity",     detail: "Unusual activity is being observed." },
+  high:     { level: "HIGH-RISK ACTIVITY", headline: "High-risk activity",    detail: "Unusual network behavior requires attention." },
+  critical: { level: "ACTION REQUIRED",    headline: "Critical activity",     detail: "Significant abnormal activity detected." },
+};
+const RISK_COLOR = {
+  low:      "#059669",
+  medium:   "#d97706",
+  high:     "#ea580c",
+  critical: "#dc2626",
+};
+
+/* ============================================================
+   State
+============================================================ */
+let ws = null, reconnectTimer = null;
+
+let currentRunId = null;
+let replayState = "IDLE";
+let currentSpeed = 1.0;
+let historicalLoaded = false;
+let lastProcessed = 0;
+let lastWindowId = null;
+let lastTimestamp = null;
+
+let thresholds = {
+  risk: { medium: 0.35, high: 0.60, critical: 0.80 },
+  anomaly_z: 3.0,
+  anomaly_risk_boundaries: { medium: 0.50, high: 0.75, critical: 0.90 },
+};
+
+const anomalyHistory = [];   // {window_id, timestamp, score, risk}
+const riskHistory    = [];   // {window_id, timestamp, score}
+const alertHistory   = [];   // newest first
+const MAX_TREND  = 60;
+const MAX_ALERTS = 100;
+
+/* ============================================================
+   Utilities
+============================================================ */
+function setStatus(on, text) {
+  document.getElementById("dot").classList.toggle("on", on);
+  document.getElementById("status-text").textContent = text;
+}
+function pad(n) { return String(n).padStart(2, "0"); }
+function fmtTime(iso) {
+  if (!iso) return "–";
+  try {
+    const d = new Date(iso);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} `
+         + `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  } catch { return iso; }
+}
+function fmtHM(iso) {
+  if (!iso) return "–";
+  try {
+    const d = new Date(iso);
+    return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  } catch { return "–"; }
+}
+function actionLabel(a) { return ACTION_LABELS[a] || a || "–"; }
+function riskUpper(r)   { return String(r || "low").toUpperCase(); }
+function riskClass(r)   { return "risk-" + (r || "low"); }
+
+/* ============================================================
+   Controls
+============================================================ */
+function updateControlStates() {
+  const s = replayState;
+  document.getElementById("btn-start").disabled  = !(s === "IDLE" || s === "STOPPED" || s === "FINISHED");
+  document.getElementById("btn-pause").disabled  = s !== "RUNNING";
+  document.getElementById("btn-resume").disabled = s !== "PAUSED";
+  document.getElementById("btn-stop").disabled   = !(s === "RUNNING" || s === "PAUSED");
+  document.getElementById("btn-reset").disabled  = !(s === "IDLE" || s === "STOPPED" || s === "FINISHED");
+}
+function updateInfoStrip() {
+  const badge = document.getElementById("info-state");
+  badge.textContent = replayState;
+  badge.className = "badge state-" + replayState;
+  document.getElementById("info-window").textContent = lastWindowId ?? "–";
+  document.getElementById("info-time").textContent   = lastTimestamp ? fmtTime(lastTimestamp) : "–";
+  document.getElementById("info-total").textContent  = (lastProcessed || 0).toLocaleString();
+  document.getElementById("info-speed").textContent  = currentSpeed + "x";
+
+  const stat = document.getElementById("ov-status");
+  const sub  = document.getElementById("ov-status-sub");
+  if (replayState === "RUNNING") {
+    stat.textContent = "MONITORING"; stat.className = "ov-value ov-ok";
+    sub.textContent = "Replay is running";
+  } else if (replayState === "PAUSED") {
+    stat.textContent = "PAUSED"; stat.className = "ov-value ov-warn";
+    sub.textContent = "Replay is paused";
+  } else if (replayState === "FINISHED") {
+    stat.textContent = "FINISHED"; stat.className = "ov-value ov-ok";
+    sub.textContent = "Replay completed";
+  } else if (replayState === "STOPPED") {
+    stat.textContent = "STOPPED"; stat.className = "ov-value ov-crit";
+    sub.textContent = "Replay was stopped";
+  } else {
+    stat.textContent = "IDLE"; stat.className = "ov-value";
+    sub.textContent = "Replay not running";
+  }
+}
+async function apiPost(path, body) {
+  try {
+    const opts = { method: "POST" };
+    if (body !== undefined) {
+      opts.headers = { "Content-Type": "application/json" };
+      opts.body = JSON.stringify(body);
+    }
+    const r = await fetch(path, opts);
+    if (!r.ok) { console.warn(`POST ${path} -> ${r.status}`); return null; }
+    return await r.json().catch(() => ({}));
+  } catch (e) { console.error(e); return null; }
+}
+
+document.getElementById("btn-start").addEventListener("click", () =>
+  apiPost("/api/replay/start", { speed: currentSpeed }));
+document.getElementById("btn-load-run").addEventListener("click", () => {
+  const runId = document.getElementById("run-select").value;
+  if (runId) loadHistoricalRun(runId);
+});
+document.getElementById("btn-pause").addEventListener("click", () =>
+  apiPost("/api/replay/pause"));
+document.getElementById("btn-resume").addEventListener("click", () =>
+  apiPost("/api/replay/resume"));
+document.getElementById("btn-stop").addEventListener("click", () =>
+  apiPost("/api/replay/stop"));
+document.getElementById("btn-reset").addEventListener("click", () =>
+  apiPost("/api/replay/reset"));
+document.getElementById("speed-select").addEventListener("change", (e) => {
+  const s = parseFloat(e.target.value);
+  currentSpeed = s;
+  apiPost("/api/replay/speed", { speed: s });
+  updateInfoStrip();
+});
+
+/* ============================================================
+   Thresholds
+============================================================ */
+async function loadThresholds() {
+  try {
+    const r = await fetch("/api/config/thresholds");
+    if (!r.ok) return;
+    const cfg = await r.json();
+    if (cfg.risk && cfg.risk.thresholds) {
+      thresholds.risk = {
+        medium:   cfg.risk.thresholds.medium   ?? thresholds.risk.medium,
+        high:     cfg.risk.thresholds.high     ?? thresholds.risk.high,
+        critical: cfg.risk.thresholds.critical ?? thresholds.risk.critical,
+      };
+    }
+    if (cfg.anomaly && cfg.anomaly.zscore && cfg.anomaly.zscore.z_threshold) {
+      thresholds.anomaly_z = cfg.anomaly.zscore.z_threshold;
+    }
+
+    document.getElementById("th-m").textContent = thresholds.risk.medium.toFixed(2);
+    document.getElementById("th-h").textContent = thresholds.risk.high.toFixed(2);
+    document.getElementById("th-c").textContent = thresholds.risk.critical.toFixed(2);
+  } catch (e) { console.warn("thresholds fetch failed", e); }
+}
+
+/* ============================================================
+   Overview
+============================================================ */
+function renderOverview(msg) {
+  const sna = msg.sna || {};
+  const rk  = msg.risk || {};
+
+  const eventCount = msg.window_event_count;
+  document.getElementById("ov-activity").textContent =
+    eventCount == null ? "—" : Number(eventCount).toLocaleString();
+  document.getElementById("ov-users").textContent = sna.num_nodes ?? "–";
+
+  const lvl = rk.risk_level || "low";
+  const el  = document.getElementById("ov-risk");
+  el.textContent = riskUpper(lvl);
+  el.className = "ov-value " + ({low:"ov-ok",medium:"ov-warn",high:"ov-high",critical:"ov-crit"}[lvl]);
+
+  const score = Number(rk.risk_score ?? 0);
+  document.getElementById("ov-risk-sub").textContent =
+    `risk score ${score.toFixed(3)}`;
+
+  const fill = document.getElementById("ov-risk-fill");
+  fill.style.width = Math.min(100, score * 100) + "%";
+  fill.style.background = RISK_COLOR[lvl] || RISK_COLOR.low;
+}
+
+/* ============================================================
+   Main alert
+============================================================ */
+function renderMainAlert(msg) {
+  const rk = msg.risk || {};
+  const ae = msg.anomaly_event || {};
+  const mt = msg.mitigation || {};
+  const level = rk.risk_level || "low";
+  const text = RISK_TEXT[level] || RISK_TEXT.low;
+
+  const card = document.getElementById("main-alert");
+  card.className = "alert-main " + riskClass(level);
+
+  document.getElementById("al-level").textContent = text.level;
+  document.getElementById("al-level").style.color = RISK_COLOR[level];
+  document.getElementById("al-headline").textContent = text.headline;
+  document.getElementById("al-detail").textContent = text.detail;
+
+  document.getElementById("al-time").textContent  = fmtTime(msg.timestamp || ae.end_time);
+  document.getElementById("al-window").textContent = msg.window_id ?? "–";
+  document.getElementById("al-users").textContent = (msg.sna && msg.sna.num_nodes) ?? "–";
+  document.getElementById("al-risk").textContent  = (rk.risk_score ?? 0).toFixed(3);
+  document.getElementById("al-anomaly").textContent =
+    level === "low" ? "None" :
+    level === "medium" ? "Slight deviation" :
+    level === "high" ? "Notable deviation" : "Strong deviation";
+  document.getElementById("al-response").textContent =
+    actionLabel(mt.action || "NO_ACTION");
+}
+
+/* ============================================================
+   Response
+============================================================ */
+function renderResponse(msg) {
+  const mt = msg.mitigation || {};
+  const action = mt.action || "NO_ACTION";
+
+  document.getElementById("rp-action").textContent = actionLabel(action);
+
+  const dec = document.getElementById("rp-decision");
+  if (action === "NO_ACTION") {
+    dec.textContent = "–"; dec.className = "badge-pill";
+    document.getElementById("rp-before").textContent = "–";
+    document.getElementById("rp-after").textContent  = "–";
+    const c = document.getElementById("rp-change");
+    c.textContent = "No response required"; c.className = "v";
+    return;
+  }
+  dec.textContent = mt.accepted ? "Accepted" : "Not accepted";
+  dec.className = "badge-pill " + (mt.accepted ? "ok" : "no");
+
+  document.getElementById("rp-before").textContent =
+    mt.baseline_score != null ? Number(mt.baseline_score).toFixed(3) : "–";
+  document.getElementById("rp-after").textContent =
+    mt.counterfactual_score != null ? Number(mt.counterfactual_score).toFixed(3) : "–";
+
+  const el = document.getElementById("rp-change");
+  const pct = mt.reduction_pct;
+  if (pct == null) { el.textContent = "–"; el.className = "v"; return; }
+
+  const p = Number(pct);
+  if (p > 0) {
+    el.textContent = `${p.toFixed(2)}% reduction in abnormal activity`;
+    el.className = "v pos";
+  } else if (p < 0) {
+    el.textContent = `${Math.abs(p).toFixed(2)}% increase in abnormal activity`;
+    el.className = "v neg";
+  } else {
+    el.textContent = "No change in abnormal activity";
+    el.className = "v";
+  }
+}
+
+/* ============================================================
+   Node-link graph (vanilla, force-directed, 200-node cap)
+============================================================ */
+const graphCanvas = document.getElementById("graph-canvas");
+const graphTooltip = document.getElementById("graph-tooltip");
+let graphState = { nodes: [], edges: [], hover: null };
+
+function drawGraph(subgraph, affectedNodes) {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = graphCanvas.clientWidth;
+  const cssH = graphCanvas.clientHeight;
+  graphCanvas.width  = cssW * dpr;
+  graphCanvas.height = cssH * dpr;
+  const ctx = graphCanvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  if (!subgraph || !subgraph.nodes || subgraph.nodes.length === 0) {
+    ctx.fillStyle = "#98a2b3";
+    ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Waiting for network data…", cssW / 2, cssH / 2);
+    graphState = { nodes: [], edges: [], hover: null };
+    return;
+  }
+
+  // Node objects with position
+  const nodes = subgraph.nodes.map(n => ({
+    id: n.id, degree: n.degree || 0, x: 0, y: 0,
+  }));
+  const edges = subgraph.edges || [];
+  const nodeMap = new Map(nodes.map(n => [n.id, n]));
+
+  // Initial radial layout
+  const cx = cssW / 2, cy = cssH / 2;
+  const radius = Math.min(cx, cy) * 0.75;
+  nodes.forEach((n, i) => {
+    const a = (i / nodes.length) * 2 * Math.PI;
+    n.x = cx + radius * Math.cos(a) + (Math.random() - 0.5) * 30;
+    n.y = cy + radius * Math.sin(a) + (Math.random() - 0.5) * 30;
+  });
+
+  // Force iterations (bounded)
+  const ITER = nodes.length > 100 ? 80 : 140;
+  for (let it = 0; it < ITER; it++) {
+    // Repulsion (O(n^2) with cutoff)
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        let dx = a.x - b.x, dy = a.y - b.y;
+        let d2 = dx*dx + dy*dy;
+        if (d2 > 25000) continue;
+        if (d2 < 1) d2 = 1;
+        const d = Math.sqrt(d2);
+        const f = 600 / d2;
+        const fx = (dx / d) * f, fy = (dy / d) * f;
+        a.x += fx; a.y += fy;
+        b.x -= fx; b.y -= fy;
+      }
+    }
+    // Attraction along edges
+    for (const e of edges) {
+      const a = nodeMap.get(e.source);
+      const b = nodeMap.get(e.target);
+      if (!a || !b) continue;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.sqrt(dx*dx + dy*dy) + 0.01;
+      const f = (d - 60) * 0.015;
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      a.x += fx; a.y += fy;
+      b.x -= fx; b.y -= fy;
+    }
+    // Center gravity
+    for (const n of nodes) {
+      n.x += (cx - n.x) * 0.008;
+      n.y += (cy - n.y) * 0.008;
+    }
+    // Clamp
+    for (const n of nodes) {
+      n.x = Math.max(12, Math.min(cssW - 12, n.x));
+      n.y = Math.max(12, Math.min(cssH - 12, n.y));
+    }
+  }
+
+  // Draw edges first
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 0.8;
+  for (const e of edges) {
+    const a = nodeMap.get(e.source);
+    const b = nodeMap.get(e.target);
+    if (!a || !b) continue;
+    ctx.globalAlpha = Math.min(0.85, 0.25 + Math.log(1 + (e.weight || 1)) * 0.15);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Draw nodes
+  const affected = new Set((affectedNodes || []).map(String));
+  const maxDeg = Math.max(1, ...nodes.map(n => n.degree));
+  for (const n of nodes) {
+    const r = 3 + 6 * Math.sqrt(n.degree / maxDeg);
+    const isAffected = affected.has(n.id);
+    ctx.beginPath();
+    ctx.fillStyle = isAffected ? "#dc2626" : "#94a3b8";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  }
+
+  graphState = { nodes, edges, hover: null, nodeMap, affected };
+}
+
+/* --- hover --- */
+graphCanvas.addEventListener("mousemove", (ev) => {
+  const rect = graphCanvas.getBoundingClientRect();
+  const mx = ev.clientX - rect.left;
+  const my = ev.clientY - rect.top;
+
+  let hovered = null, best = 14;
+  for (const n of graphState.nodes || []) {
+    const dx = n.x - mx, dy = n.y - my;
+    const d = Math.sqrt(dx*dx + dy*dy);
+    if (d < best) { best = d; hovered = n; }
+  }
+
+  if (hovered) {
+    const isAff = graphState.affected && graphState.affected.has(hovered.id);
+    graphTooltip.textContent = `user ${hovered.id} · degree ${hovered.degree}` + (isAff ? " · AFFECTED" : "");
+    graphTooltip.style.left = (mx + 12) + "px";
+    graphTooltip.style.top  = (my + 12) + "px";
+    graphTooltip.style.opacity = "1";
+  } else {
+    graphTooltip.style.opacity = "0";
+  }
+});
+graphCanvas.addEventListener("mouseleave", () => {
+  graphTooltip.style.opacity = "0";
+});
+
+/* ============================================================
+   Line charts (vanilla)
+============================================================ */
+function drawLineChart(canvasEl, series, options) {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvasEl.clientWidth;
+  const cssH = canvasEl.clientHeight;
+  canvasEl.width  = cssW * dpr;
+  canvasEl.height = cssH * dpr;
+  const ctx = canvasEl.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const padL = 34, padR = 10, padT = 12, padB = 22;
+  const innerW = cssW - padL - padR;
+  const innerH = cssH - padT - padB;
+
+  // Background grid
+  ctx.strokeStyle = "#e4e7ec"; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (innerH * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + innerW, y); ctx.stroke();
+  }
+  // Y labels
+  ctx.fillStyle = "#98a2b3"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const val = 1 - i / 4;
+    const y = padT + (innerH * i) / 4 + 3;
+    ctx.fillText(val.toFixed(2), padL - 6, y);
+  }
+
+  if (!series || series.length === 0) {
+    ctx.fillStyle = "#98a2b3"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("No data yet", padL + innerW / 2, padT + innerH / 2);
+    return;
+  }
+
+  // Threshold lines
+  if (options && options.thresholds) {
+    for (const t of options.thresholds) {
+      const y = padT + innerH * (1 - t.value);
+      ctx.strokeStyle = t.color; ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + innerW, y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Data line
+  const n = series.length;
+  const stepX = n > 1 ? innerW / (n - 1) : 0;
+
+  ctx.strokeStyle = options.color || "#2563eb";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  series.forEach((d, i) => {
+    const x = padL + i * stepX;
+    const y = padT + innerH * (1 - Math.max(0, Math.min(1, d.value)));
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Dots for high/critical risk
+  if (options.dots) {
+    series.forEach((d, i) => {
+      if (!d.dot) return;
+      const x = padL + i * stepX;
+      const y = padT + innerH * (1 - Math.max(0, Math.min(1, d.value)));
+      ctx.fillStyle = d.dot;
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+}
+
+/* ============================================================
+   Alerts
+============================================================ */
+function maybeAddAlert(msg) {
+  const rk = msg.risk || {};
+  if (rk.risk_level !== "high" && rk.risk_level !== "critical") return;
+  const ae = msg.anomaly_event || {};
+  const mt = msg.mitigation || {};
+
+  alertHistory.unshift({
+    window_id: msg.window_id,
+    timestamp: msg.timestamp || ae.end_time,
+    severity:  rk.risk_level,
+    anomaly:   (ae.score ?? 0).toFixed(3),
+    riskScore: (rk.risk_score ?? 0).toFixed(3),
+    response:  actionLabel(mt.action || "NO_ACTION"),
+    status:    mt.action === "NO_ACTION"
+                 ? "No action"
+                 : (mt.accepted ? "Accepted" : "Not accepted"),
+  });
+  if (alertHistory.length > MAX_ALERTS) alertHistory.length = MAX_ALERTS;
+  renderAlerts();
+}
+function renderAlerts() {
+  const body = document.getElementById("alert-body");
+  if (alertHistory.length === 0) {
+    body.innerHTML = '<tr><td colspan="7" style="color:#98a2b3;">No alerts yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = alertHistory.map(a => `
+    <tr>
+      <td>${fmtHM(a.timestamp)}</td>
+      <td>${a.window_id}</td>
+      <td class="sev sev-${a.severity}">${riskUpper(a.severity)}</td>
+      <td>${a.anomaly}</td>
+      <td>${a.riskScore}</td>
+      <td>${a.response}</td>
+      <td class="${a.status === 'Accepted' ? 'status-ok' : 'status-no'}">${a.status}</td>
+    </tr>
+  `).join("");
+}
+
+/* ============================================================
+   Clear
+============================================================ */
+function clearAll() {
+  anomalyHistory.length = 0;
+  riskHistory.length = 0;
+  alertHistory.length = 0;
+  lastWindowId = null; lastTimestamp = null; lastProcessed = 0;
+
+  document.getElementById("al-level").textContent = "MONITORING";
+  document.getElementById("al-headline").textContent = "Awaiting first window";
+  document.getElementById("al-detail").textContent = "Start the replay to begin monitoring.";
+  ["al-time","al-window","al-users","al-risk","al-anomaly","al-response"]
+    .forEach(id => document.getElementById(id).textContent = "–");
+  document.getElementById("main-alert").className = "alert-main risk-low";
+
+  document.getElementById("ov-activity").textContent = "–";
+  document.getElementById("ov-users").textContent = "–";
+  document.getElementById("ov-risk").textContent = "–";
+  document.getElementById("ov-risk-sub").textContent = "waiting for data";
+  document.getElementById("ov-risk-fill").style.width = "0%";
+
+  document.getElementById("net-nodes").textContent = "–";
+  document.getElementById("net-edges").textContent = "–";
+  document.getElementById("net-comms").textContent = "–";
+  document.getElementById("net-shown").textContent = "–";
+
+  document.getElementById("rp-action").textContent = "–";
+  document.getElementById("rp-decision").textContent = "–";
+  document.getElementById("rp-decision").className = "badge-pill";
+  document.getElementById("rp-before").textContent = "–";
+  document.getElementById("rp-after").textContent = "–";
+  document.getElementById("rp-change").textContent = "–";
+  document.getElementById("rp-change").className = "v";
+
+  renderAlerts();
+  drawGraph(null);
+  drawLineChart(document.getElementById("anomaly-chart"), [], { color: "#2563eb" });
+  drawLineChart(document.getElementById("risk-chart"), [], { color: "#dc2626" });
+  updateInfoStrip();
+}
+
+/* ============================================================
+   Historical persisted-run view
+============================================================ */
+async function loadHistoricalRun(runId) {
+  try {
+    const r = await fetch(`/api/run/${encodeURIComponent(runId)}/timeline?limit=500`);
+    if (!r.ok) throw new Error(`GET historical run -> ${r.status}`);
+    const data = await r.json();
+    if (!data.windows || data.windows.length === 0) {
+      throw new Error("selected run contains no persisted window data");
+    }
+
+    clearAll();
+    historicalLoaded = true;
+    currentRunId = data.run.run_id;
+    replayState = data.run.finished_at ? "FINISHED" : "IDLE";
+    lastProcessed = 0;
+    setStatus(true, `historical run ${data.run.run_id}`);
+
+    for (const msg of data.windows) {
+      lastWindowId = msg.window_id;
+      lastTimestamp = msg.timestamp || (msg.anomaly_event && msg.anomaly_event.end_time);
+      lastProcessed = 0;
+      renderOverview(msg);
+      renderMainAlert(msg);
+      renderResponse(msg);
+
+      const sna = msg.sna || {};
+      document.getElementById("net-nodes").textContent = sna.num_nodes ?? "–";
+      document.getElementById("net-edges").textContent = sna.num_edges ?? "–";
+      document.getElementById("net-comms").textContent =
+        (sna.communities && sna.communities.num_communities) ?? "–";
+      document.getElementById("net-shown").textContent = "not stored for historical run";
+      drawGraph(null, []);
+
+      const ae = msg.anomaly_event || {};
+      const rk = msg.risk || {};
+      anomalyHistory.push({
+        window_id: msg.window_id,
+        timestamp: msg.timestamp || ae.end_time,
+        score: Number(ae.score ?? 0),
+        risk: rk.risk_level || "low",
+      });
+      riskHistory.push({
+        window_id: msg.window_id,
+        timestamp: msg.timestamp || ae.end_time,
+        score: Number(rk.risk_score ?? 0),
+      });
+      while (anomalyHistory.length > MAX_TREND) anomalyHistory.shift();
+      while (riskHistory.length > MAX_TREND) riskHistory.shift();
+      maybeAddAlert(msg);
+    }
+
+    const last = data.windows[data.windows.length - 1];
+    renderOverview(last);
+    renderMainAlert(last);
+    renderResponse(last);
+    drawLineChart(
+      document.getElementById("anomaly-chart"),
+      anomalyHistory.map(h => ({
+        value: h.score,
+        dot: h.risk === "high" ? "#ea580c" : h.risk === "critical" ? "#dc2626" : null,
+      })),
+      { color: "#2563eb", dots: true,
+        thresholds: [
+          { value: thresholds.anomaly_risk_boundaries.medium, color: "#d97706" },
+          { value: thresholds.anomaly_risk_boundaries.high, color: "#ea580c" },
+          { value: thresholds.anomaly_risk_boundaries.critical, color: "#dc2626" },
+        ] }
+    );
+    drawLineChart(
+      document.getElementById("risk-chart"),
+      riskHistory.map(h => ({ value: h.score })),
+      { color: "#dc2626", thresholds: [
+        { value: thresholds.risk.medium, color: "#d97706" },
+        { value: thresholds.risk.high, color: "#ea580c" },
+        { value: thresholds.risk.critical, color: "#dc2626" },
+      ] }
+    );
+    updateInfoStrip();
+  } catch (e) {
+    console.error("historical run load failed", e);
+    setStatus(false, `historical load failed: ${e.message}`);
+  }
+}
+
+async function loadHistoricalRuns() {
+  try {
+    const r = await fetch("/api/runs");
+    if (!r.ok) throw new Error(`GET /api/runs -> ${r.status}`);
+    const runs = await r.json();
+    const select = document.getElementById("run-select");
+    select.innerHTML = "";
+    const completed = runs.filter(x => x.finished_at && Number(x.n_windows || 0) > 0);
+    const candidates = completed.length ? completed : runs;
+    for (const run of candidates) {
+      const opt = document.createElement("option");
+      opt.value = run.run_id;
+      const suffix = run.finished_at ? ` · ${run.n_windows || 0} windows` : " · unfinished";
+      opt.textContent = `${run.run_id} · ${run.dataset || "dataset"}${suffix}`;
+      select.appendChild(opt);
+    }
+    if (candidates.length) await loadHistoricalRun(candidates[0].run_id);
+  } catch (e) {
+    console.warn("historical run list failed", e);
+  }
+}
+
+/* ============================================================
+   WebSocket
+============================================================ */
+function connect() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+
+  ws.onopen = () => setStatus(true, historicalLoaded ? `historical run ${currentRunId}` : "live");
+  ws.onclose = () => {
+    setStatus(false, "reconnecting…");
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connect, 2000);
+  };
+  ws.onerror = () => setStatus(false, "error");
+
+  ws.onmessage = (e) => {
+    let msg; try { msg = JSON.parse(e.data); } catch { return; }
+
+    if (msg.type === "run_started") {
+      clearAll();
+      historicalLoaded = false;
+      currentRunId = msg.run_id;
+      setStatus(true, `monitoring — run ${msg.run_id}`);
+      return;
+    }
+    if (msg.type === "run_finished") {
+      setStatus(true, `run ${msg.state || "finished"}`);
+      return;
+    }
+    if (msg.type === "error") {
+      setStatus(false, `error: ${msg.message}`);
+      return;
+    }
+    if (msg.type === "replay_status") {
+      replayState = msg.state || replayState;
+      if (msg.speed !== undefined) currentSpeed = msg.speed;
+      if (msg.processed_events !== undefined) lastProcessed = msg.processed_events;
+      if (msg.run_id) currentRunId = msg.run_id;
+      if (replayState === "IDLE" && !historicalLoaded) clearAll();
+      updateControlStates();
+      updateInfoStrip();
+      return;
+    }
+    if (msg.type === "window_result") {
+      if (currentRunId && msg.run_id && msg.run_id !== currentRunId) return;
+      if (!currentRunId && msg.run_id) currentRunId = msg.run_id;
+
+      lastWindowId = msg.window_id;
+      lastTimestamp = msg.timestamp || (msg.anomaly_event && msg.anomaly_event.end_time);
+      if (msg.processed_events !== undefined) lastProcessed = msg.processed_events;
+
+      renderOverview(msg);
+      renderMainAlert(msg);
+      renderResponse(msg);
+
+      // Network graph
+      const sna = msg.sna || {};
+      document.getElementById("net-nodes").textContent = sna.num_nodes ?? "–";
+      document.getElementById("net-edges").textContent = sna.num_edges ?? "–";
+      document.getElementById("net-comms").textContent =
+        (sna.communities && sna.communities.num_communities) ?? "–";
+      if (msg.subgraph) {
+        document.getElementById("net-shown").textContent =
+          `${msg.subgraph.shown_nodes} of ${msg.subgraph.total_nodes}`;
+        drawGraph(msg.subgraph, (msg.anomaly_event && msg.anomaly_event.affected_nodes) || []);
+      } else {
+        document.getElementById("net-shown").textContent = "–";
+        drawGraph(null);
+      }
+
+      // History for trend charts
+      const ae = msg.anomaly_event || {};
+      const rk = msg.risk || {};
+      anomalyHistory.push({
+        window_id: msg.window_id,
+        timestamp: msg.timestamp || ae.end_time,
+        score: Number(ae.score ?? 0),
+        risk: rk.risk_level || "low",
+      });
+      riskHistory.push({
+        window_id: msg.window_id,
+        timestamp: msg.timestamp || ae.end_time,
+        score: Number(rk.risk_score ?? 0),
+      });
+      while (anomalyHistory.length > MAX_TREND) anomalyHistory.shift();
+      while (riskHistory.length > MAX_TREND) riskHistory.shift();
+
+      drawLineChart(
+        document.getElementById("anomaly-chart"),
+        anomalyHistory.map(h => ({
+          value: h.score,
+          dot: h.risk === "high" ? "#ea580c" : h.risk === "critical" ? "#dc2626" : null,
+        })),
+        {
+          color: "#2563eb",
+          dots: true,
+          thresholds: [
+            { value: thresholds.anomaly_risk_boundaries.medium, color: "#d97706" },
+            { value: thresholds.anomaly_risk_boundaries.high, color: "#ea580c" },
+            { value: thresholds.anomaly_risk_boundaries.critical, color: "#dc2626" },
+          ],
+        }
+      );
+      drawLineChart(
+        document.getElementById("risk-chart"),
+        riskHistory.map(h => ({ value: h.score })),
+        {
+          color: "#dc2626",
+          thresholds: [
+            { value: thresholds.risk.medium,   color: "#d97706" },
+            { value: thresholds.risk.high,     color: "#ea580c" },
+            { value: thresholds.risk.critical, color: "#dc2626" },
+          ],
+        }
+      );
+
+      maybeAddAlert(msg);
+      updateInfoStrip();
+    }
+  };
+}
+
+/* ============================================================
+   Init
+============================================================ */
+window.addEventListener("resize", () => {
+  drawLineChart(document.getElementById("anomaly-chart"),
+    anomalyHistory.map(h => ({ value: h.score })), { color: "#2563eb" });
+  drawLineChart(document.getElementById("risk-chart"),
+    riskHistory.map(h => ({ value: h.score })),
+    { color: "#dc2626", thresholds: [
+      { value: thresholds.risk.medium,   color: "#d97706" },
+      { value: thresholds.risk.high,     color: "#ea580c" },
+      { value: thresholds.risk.critical, color: "#dc2626" },
+    ]});
+});
+
+updateControlStates();
+updateInfoStrip();
+renderAlerts();
+loadThresholds();
+loadHistoricalRuns();
+connect();
+</script>
+</body>
+</html>

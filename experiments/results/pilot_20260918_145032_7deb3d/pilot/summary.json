@@ -1,0 +1,49 @@
+{
+  "experiment_id": "pilot_20260918_145032_7deb3d",
+  "kind": "pilot",
+  "n_runs": 8,
+  "n_per_injection_rows": 120,
+  "expected_per_injection_rows": 120,
+  "track_counts": {
+    "A": 4,
+    "B": 4
+  },
+  "anomaly_type_counts": {
+    "EDGE_BURST": 4,
+    "COORDINATED_GROUP": 4
+  },
+  "vp_success_count": 4,
+  "vp_applicable_count": 4,
+  "detections_by_detector_threshold": {
+    "volume": {
+      "0.4": 4,
+      "0.6": 2,
+      "0.8": 2
+    },
+    "sna": {
+      "0.4": 6,
+      "0.6": 4,
+      "0.8": 4
+    },
+    "zscore": {
+      "0.4": 8,
+      "0.6": 8,
+      "0.8": 8
+    },
+    "ewma": {
+      "0.4": 8,
+      "0.6": 4,
+      "0.8": 2
+    },
+    "fusion": {
+      "0.4": 8,
+      "0.6": 8,
+      "0.8": 4
+    }
+  },
+  "total_runtime_seconds": 42.009,
+  "track_b_targets": {
+    "EDGE_BURST": 264,
+    "COORDINATED_GROUP": 270
+  }
+}

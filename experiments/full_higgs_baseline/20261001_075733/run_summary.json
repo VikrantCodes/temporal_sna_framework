@@ -1,0 +1,24 @@
+{
+  "run_id": "4da9cd5a52b4",
+  "started_at_utc": "2026-10-01T07:57:33.816946+00:00",
+  "finished_at_utc": "2026-10-01T08:53:33.153772+00:00",
+  "runtime_seconds": 3359.3413090000104,
+  "dataset_path": "data/raw/higgs-activity_time.txt",
+  "dataset_mode": "full",
+  "window_minutes": 15,
+  "n_windows": 672,
+  "n_events_processed": 555481,
+  "first_timestamp": "2012-07-01T00:00:00+00:00",
+  "last_timestamp": "2012-07-08T00:00:00+00:00",
+  "n_high_or_critical_windows": 275,
+  "n_mitigations_accepted": 187,
+  "peak_rss_mb": null,
+  "db_counts": {
+    "window_metrics": 672,
+    "feature_vectors": 672,
+    "anomaly_events": 672,
+    "risk_assessments": 672,
+    "action_decisions": 672,
+    "mitigation_results": 672
+  }
+}
